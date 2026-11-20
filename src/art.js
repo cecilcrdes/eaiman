@@ -90,9 +90,9 @@
   }
   function enemy(g,e,index,t){
     const l=LEVELS[index];if(e.hit>0&&Math.floor(t*30)%2)return;
-    const asset=l.theme+(e.boss?':boss':':rival');
+    const part=e.boss?'boss':e.variant===2&&EaiAssets?.config.scenes?.[l.theme]?.rival2?'rival2':'rival',asset=l.theme+':'+part;
     const sheet=window.EaiAssets?.images[asset];
-    if(sheet){const detailed=sheet.naturalWidth===1536&&sheet.naturalHeight===1024,columns=detailed?16:8,rows=detailed?4:1;g.save();g.translate(e.x+e.w/2,e.y+e.h);g.scale(e.dir,1);EaiAssets.sheet(g,asset,Math.floor(t*10)%columns,detailed?1:0,columns,rows,-e.w/2,-e.h,e.w,e.h);g.restore();return;}
+    if(sheet){const atlas=window.EaiEnemyAtlases?.[EaiAssets.config.scenes?.[l.theme]?.[part]];if(atlas){const moving=e._lastX!==undefined&&Math.abs(e.x-e._lastX)>.01;e._lastX=e.x;const anim=atlas.animations[moving?'run':'idle']||atlas.animations.run,f=anim.frames[Math.floor(t*anim.fps)%anim.frames.length],k=(e.h+3)/atlas.referenceHeight;g.save();g.imageSmoothingEnabled=!!EaiAssets.config.smooth;g.translate(e.x+e.w/2,e.y+e.h);g.scale(e.dir*k,k);g.drawImage(sheet,...f.rect,-f.anchor[0],-f.anchor[1],f.rect[2],f.rect[3]);g.restore();return;}if(sheet.naturalWidth===1536&&sheet.naturalHeight===1024)console.warn('Recortes de inimigos não carregados (assets/jogo/inimigos-animacoes.js); usando desenho de reserva.');else{const columns=8;g.save();g.translate(e.x+e.w/2,e.y+e.h);g.scale(e.dir,1);EaiAssets.sheet(g,asset,Math.floor(t*10)%columns,0,columns,1,-e.w/2,-e.h,e.w,e.h);g.restore();return;}}
     if(!e.boss){sprite(g,e.x,e.y,{...CHARACTERS[1],id:'enemy',hair:'#594639',pants:'#636f65',skin:'#b17c50'},t,e.dir,'run');rect(g,e.x+2,e.y+12,11,9,l.color);rect(g,e.x,e.y,16,3,l.color);return;}
     const x=e.x,y=e.y;rect(g,x+4,y,19,15,'#bd895e');rect(g,x+4,y,19,4,'#5f493a');rect(g,x+2,y+6,3,6,'#bd895e');rect(g,x+21,y+6,3,6,'#bd895e');rect(g,x+7,y+6,3,2,'#2a3b32');rect(g,x+17,y+6,3,2,'#2a3b32');rect(g,x+8,y+10,12,3,'#594133');rect(g,x+2,y+15,24,19,l.color);rect(g,x,y+17,4,16,'#bd895e');rect(g,x+26,y+17,4,16,'#bd895e');rect(g,x+7,y+17,14,17,index===0?'#e8dab0':'#dec778');rect(g,x+5,y+34,9,7,'#57635d');rect(g,x+16,y+34,9,7,'#57635d');rect(g,x+3,y+41,11,3,'#37443c');rect(g,x+16,y+41,11,3,'#37443c');
   }

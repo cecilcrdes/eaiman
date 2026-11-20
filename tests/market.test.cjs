@@ -10,10 +10,11 @@ test('Sacolão rejects missing badogue and allows backtracking to the street',()
 });
 test('Luketa can climb the real street route and collect the roof slingshot',()=>{
  const w=new MarketWorld();tick(w,20);
- for(const [x,feet]of [[200,184],[340,144],[480,104],[625,76]]){
+ // Varanda da bandeira, depois o prédio de lajes empilhadas até o badogue (x≈1036).
+ for(const [x,feet]of [[100,138],[200,100],[1040,199],[1040,140],[1040,104],[1040,68]]){
   let reached=false;
-  for(let i=0;i<900;i++){const p=w.player,dx=x-p.x;if(Math.abs(dx)<4&&p.grounded&&p.y+p.h<=feet+1){reached=true;break;}w.step(1/60,{right:dx>3,left:dx< -3,jump:p.grounded&&Math.abs(dx)<100&&p.y+p.h>feet+1});}
-  assert.ok(reached,'Could not reach roof step '+x);
+  for(let i=0;i<900;i++){const p=w.player,dx=x-p.x;if(Math.abs(dx)<4&&p.grounded&&Math.abs(p.y+p.h-feet)<=1){reached=true;break;}w.step(1/60,{right:dx>3,left:dx< -3,jump:p.grounded&&Math.abs(dx)<100&&p.y+p.h>feet+1});}
+  assert.ok(reached,'Could not reach roof step '+x+'/'+feet);
  }
  assert.equal(w.slingshot,true);assert.equal(w.flags,1);
 });

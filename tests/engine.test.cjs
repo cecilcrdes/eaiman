@@ -11,8 +11,9 @@ test('player lands, jumps, and returns to the ground',()=>{
   const w=new World(0,0);tick(w,20);assert.equal(w.player.y,197);assert.equal(w.player.grounded,true);
   tick(w,1,{jump:true});assert.ok(w.player.vy<0);tick(w,65);assert.equal(w.player.y,197);assert.equal(w.player.grounded,true);
 });
-test('each character can reach every required flag from the adjacent step',()=>{
-  for(let c=0;c<4;c++)for(let l=0;l<4;l++)for(const [x,y,target] of [[360,147,430],[980,151,1100],[1670,151,1720]]){
+test('each character can reach every required flag from the adjacent step (platform levels)',()=>{
+  // A Escola (índice 1) troca o pátio pelas batalhas de ritmo em x>820; as bandeiras vêm da vitória.
+  for(let c=0;c<4;c++)for(const l of [0,2,3])for(const [x,y,target] of [[360,147,430],[980,151,1100],[1670,151,1720]]){
     const w=new World(l,c);Object.assign(w.player,{x,y,vy:0,grounded:true});
     if(target===1100){tick(w,1,{jump:true,right:true});tick(w,44,{right:true});}
     else tick(w,Math.ceil((target-x)/CHARACTERS[c].speed*60),{right:true});

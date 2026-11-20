@@ -133,6 +133,14 @@
       else{box(g,h.x,h.y,30,30);box(g,h.x+24,h.y+10,31,27);box(g,h.x+12,h.y-10,22,23);}
     }
   }
+  // Neymar: anda com a caixa, troca para o arremesso por ~0,3 s logo após lançar.
+  function neymar(g,e,t,pose){
+    const sheet=EaiAssets.images['market:neymar-sheet'],atlas=window.EaiEnemyAtlases?.[EaiAssets.config.market?.['neymar-sheet']];
+    if(!sheet||!atlas)return false;
+    if(!pose){if(e._lastShoot!==undefined&&e.shoot>e._lastShoot+.05)e._throwAt=t;e._lastShoot=e.shoot;pose=e._throwAt!==undefined&&t-e._throwAt<.3?'throw':'carry';}
+    const anim=atlas.animations[pose],f=anim.frames[pose==='throw'?Math.min(anim.frames.length-1,Math.floor((t-e._throwAt)*anim.fps)):Math.floor(t*anim.fps)%anim.frames.length],k=34/atlas.referenceHeight;
+    g.save();g.imageSmoothingEnabled=!!EaiAssets.config.smooth;g.translate(e.x+e.w/2,e.y+e.h+1);g.scale(e.dir*k,k);g.drawImage(sheet,...f.rect,-f.anchor[0],-f.anchor[1],f.rect[2],f.rect[3]);g.restore();return true;
+  }
   function render(g,w,t){
     g.imageSmoothingEnabled=!!EaiAssets.config.smooth;
     if(w.scene==='street'){
@@ -162,10 +170,10 @@
       if(w.cartMode!=='riding')obj(g,'cart',w.cartMode==='boarding'?100:1840,171,42,35);
     }
     for(const e of w.level.enemies){
-      if(e.hp<=0){if(e.kind==='neymar'&&w.transitionTimer>0){g.save();g.translate(e.x,e.y+(1.6-w.transitionTimer)*100);g.rotate((1.6-w.transitionTimer)*2);obj(g,'neymar',-10,0,24,34);g.restore();}continue;}
+      if(e.hp<=0){if(e.kind==='neymar'&&w.transitionTimer>0){g.save();g.translate(e.x,e.y+(1.6-w.transitionTimer)*100);g.rotate((1.6-w.transitionTimer)*2);if(!neymar(g,{x:-10,y:0,w:18,h:30,dir:e.dir},t,'idle'))obj(g,'neymar',-10,0,24,34);g.restore();}continue;}
       if(e.hit>0&&Math.floor(t*25)%2)continue;
       if(e.kind==='teca'){if(e.visible)sprite(g,e.x-5,e.y,{id:'teca'},t,1,'idle',2);else{R(g,e.x+3,174,22,3,'#ae6552');}}
-      else if(e.kind==='neymar')obj(g,'neymar',e.x-4,e.y-4,25,35);
+      else if(e.kind==='neymar'){if(!neymar(g,e,t))obj(g,'neymar',e.x-4,e.y-4,25,35);}
       else if(e.kind==='maneco'){
         EaiArt.enemy(g,e,0,t);if(e.exposed>0){T(g,'EXPOSTO!',e.x+15,e.y-8,6,'#f8dc84','center');}else{R(g,e.x+9,e.y+15,14,18,'#8a9e88');T(g,'◆',e.x+16,e.y+28,10,'#d8ddbb','center');}
       }else EaiArt.enemy(g,e,0,t);

@@ -21,7 +21,7 @@ window.EaiAssetConfig = {
     }
   },
   scenes: {
-    market: {sky:'cenarios/market-ceu.png',street:'cenarios/market-rua.png',rival:'inimigos/market-rival-sheet.png',boss:'inimigos/market-chefe.png',flag:'objetos/bandeira-market.png'},
+    market: {sky:'cenarios/market-ceu.png',street:'cenarios/market-rua.png',rival:'inimigos/market-rival-sheet.png',rival2:'../personagens/Folha de sprites inimigo2 fase1.png',boss:'inimigos/market-chefe.png',flag:'objetos/bandeira-market.png'},
     field: {sky:'cenarios/field-ceu.png',street:'cenarios/field-rua.png',rival:'inimigos/field-rival-sheet.png',boss:'inimigos/field-boss-sheet.png',flag:'objetos/bandeira-field.png'},
     school: {sky:'cenarios/school-ceu.png',street:'cenarios/school-rua.png',rival:'inimigos/school-rival-sheet.png',boss:'inimigos/school-boss-sheet.png',flag:'objetos/bandeira-school.png'},
     rooftop: {sky:'cenarios/rooftop-ceu.png',street:'cenarios/rooftop-rua.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
@@ -47,5 +47,7 @@ window.EaiAssetConfig.market = {
   trash:'mercado/trash.png', slingshot:'mercado/slingshot.png', cart:'mercado/cart.png',
   'garage-yard-bg':'mercado/garage-yard-bg.png', 'truck-side':'mercado/truck-side.png',
   truck:'mercado/truck.png', expired:'mercado/expired.png', mariana:'mercado/mariana.png',
-  neymar:'mercado/neymar.png', 'red-banner':'mercado/red-banner.png'
+  neymar:'mercado/neymar.png', 'red-banner':'mercado/red-banner.png',
+  // Folha animada do Neymar (recortes em inimigos-animacoes.js); neymar.png fica como reserva.
+  'neymar-sheet':'../personagens/Sprite Sheet de Neymar e Caixas fase1.png'
 };

@@ -12,7 +12,7 @@
       redFlag:raw.scene==='rescue',time:Number.isFinite(raw.time)?clamp(raw.time,0,99999):0};
   }
   function item(id,type,x,y){return {id,type,x,y,w:type==='flag'?14:12,h:type==='flag'?25:15,taken:false};}
-  const STREET_GROUND=190;
+  const STREET_GROUND=199;
   const STREET_LEDGES=[
     [14,138,271],[140,100,145],[285,145,92],[378,101,100],
     [500,100,190],[558,54,135],[695,100,300],[695,38,120],[820,54,170],
@@ -31,7 +31,7 @@
     [4050,140,100],[4140,100,100],[4140,55,345],[4140,8,345]
   ];
   function streetItemY(x,height=15){const ledge=STREET_LEDGES.filter(([px,y,w])=>x>=px&&x<=px+w).sort((a,b)=>b[1]-a[1])[0];return (ledge?.[1]??STREET_GROUND)-height;}
-  function rival(x){return {kind:'rival',x,y:STREET_GROUND-26,w:16,h:26,origin:x,dir:-1,hp:2,maxHp:2,hit:0,shoot:1.8,boss:false};}
+  function rival(x,i=0){return {kind:'rival',x,y:STREET_GROUND-26,w:16,h:26,origin:x,dir:-1,hp:2,maxHp:2,hit:0,shoot:1.8,boss:false,variant:i%2?2:1};}
   function trash(x,y=STREET_GROUND-20){return {x,y,w:20,h:20,exploded:false};}
   class MarketWorld extends World{
     constructor(character=0,upgrades={},checkpoint=null,random=Math.random){
@@ -68,7 +68,7 @@
         this.level.width=4600;this.level.platforms=[{x:0,y:STREET_GROUND,w:4600,h:80},...STREET_LEDGES.map(([x,y,w])=>({x,y,w,h:8}))];
         this.level.items=[...(!this.slingshot?[item('street-sling','slingshot',1036,18)]:[]),item('street-flag-1','flag',205,75),item('street-flag-2','flag',2485,streetItemY(2485,25)),item('street-flag-far','flag',3900,streetItemY(3900,25)),item('street-juice','juice',1010,STREET_GROUND-16),item('street-juice-middle','juice',2360,STREET_GROUND-16),item('street-juice-last','juice',3670,STREET_GROUND-16)];
         for(const [i,x]of [100,185,230,320,465,590,670,940,1080,1230,1390,1620,1810,2030,2220,2470,2670,2880,3060,3330,3540,3780,3970,4150].entries())this.level.items.push(item('street-can-'+i,'can',x,streetItemY(x)));
-        this.level.enemies=[rival(770),rival(1120),rival(1530),rival(1910),rival(2290),rival(2670),rival(3030),rival(3530),rival(4000)];this.bags=[trash(735),trash(1090),trash(1495),trash(1850),trash(2385),trash(2970),trash(3540),trash(4110)];
+        this.level.enemies=[770,1120,1530,1910,2290,2670,3030,3530,4000].map((x,i)=>rival(x,i));this.bags=[trash(735),trash(1090),trash(1495),trash(1850),trash(2385),trash(2970),trash(3540),trash(4110)];
         if(returning&&this.sceneCache.street){this.level=this.sceneCache.street.level;this.bags=this.sceneCache.street.bags;}
         if(returning){this.player.x=520;this.player.y=STREET_GROUND-27;}
       }else if(scene==='sewer'){
