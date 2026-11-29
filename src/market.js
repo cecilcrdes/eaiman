@@ -230,17 +230,18 @@
     // Perspectiva: caminhões crescem ao se aproximar (pátio) ou ficam menores na faixa de trás (garagem).
     // A colisão acompanha o tamanho desenhado.
     truckScale(bottom){return clamp(.45+.55*(bottom-40)/230,.45,1.08);}
-    perspectiveTruck(h){const bottom=h.y+h.h,s=this.truckScale(bottom);h.w=48*s;h.h=58*s;h.x=h.cx-h.w/2;h.y=bottom-h.h;h.scale=s;}
+    perspectiveTruck(h){const bottom=h.y+h.h,s=this.truckScale(bottom);h.w=72*s;h.h=120*s;h.x=h.cx-h.w/2;h.y=bottom-h.h;h.scale=s;}
     spawnTruck(x,warning=1.35){this.trucks=(this.trucks||0)+1;const h={kind:'truck',x,cx:x+24,y:-95,w:48,h:58,warning,vy:210,life:5,variant:this.trucks%2};this.perspectiveTruck(h);h.y=-95;this.hazards.push(h);}
     spawnYardTruck(){
       const right=this.random()<.5,y=this.player.y+this.player.h/2<190?145:200;
-      this.trucks=(this.trucks||0)+1;const s=y<190?.84:1;this.hazards.push({kind:'truck',sideways:true,x:right?-100:490,y:y+38-38*s,w:90*s,h:38*s,warning:1.5,vx:(right?205:-205)*s,vy:0,life:4,variant:this.trucks%2,scale:s});
+      // Caminhão de lado em tamanho real; a colisão fica só na faixa das rodas (34 px) para não atingir a outra pista.
+      this.trucks=(this.trucks||0)+1;const s=y<190?.84:1,bottom=y+38;this.hazards.push({kind:'truck',sideways:true,x:right?-170:490,y:bottom-34*s,w:150*s,h:34*s,drawH:72*s,warning:1.5,vx:(right?205:-205)*s,vy:0,life:4,variant:this.trucks%2,scale:s});
     }
     updateHazards(dt){
       for(const h of this.hazards){if(h.warning>0){h.warning-=dt;continue;}h.life-=dt;h.y+=h.vy*dt;h.x+=(h.vx||0)*dt;if(h.cx!==undefined)this.perspectiveTruck(h);
         if(overlap(this.player,h))this.hit(h.kind==='truck'?2:1);
       }
-      this.hazards=this.hazards.filter(h=>h.life>0&&h.y<360&&h.x>-120&&h.x<570);
+      this.hazards=this.hazards.filter(h=>h.life>0&&h.y<360&&h.x>-200&&h.x<600);
     }
     updateEnemies(dt){
       const p=this.player;
