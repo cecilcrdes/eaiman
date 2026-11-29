@@ -131,7 +131,25 @@
     draw('marketSheet',[25,0,1005,515],4150,2,430,222);
     return false;
   }
-  function portal(g,x,y,label,color='#f3d170'){R(g,x-5,y-9,56,37,'#273f35c0');R(g,x-3,y-7,52,33,'#acb49030');T(g,'E',x+21,y+4,10,color,'center');T(g,label,x+21,y+15,5,'#f1e4be','center');}
+  // Indicador de interação em pixel art: rótulo curto, tecla "E" e seta balançando (sem quadro).
+  const KEY_E=['11111','10000','10000','11110','10000','10000','11111'];
+  const ARROW_DOWN=['000111000','000111000','000111000','111111111','011111110','001111100','000111000','000010000'];
+  function bitmap(g,rows,x,y,color,outline){
+    if(outline)for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])bitmap(g,rows,x+dx,y+dy,outline);
+    rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='1')R(g,x+i,y+j,1,1,color);});
+  }
+  function portal(g,x,y,label,color='#f3d170'){
+    y=Math.round(y-6); // um pouco acima da cabeça do personagem
+    const cx=Math.round(x+21),t=(typeof performance!=='undefined'?performance.now():Date.now())/1000,bob=Math.round(Math.sin(t*6)*2);
+    // rótulo sem caixa, com sombra para ler sobre qualquer fundo
+    const text=String(label).replace(/^E\s*•\s*/,'');
+    T(g,text,cx+1,y-5,5,'#1c2a24','center');T(g,text,cx,y-6,5,'#f1e4be','center');
+    // tecla: contorno, face clara, base mais escura (efeito 3D) e a letra E em pixels
+    R(g,cx-8,y+bob*0,17,16,'#1c2a24');R(g,cx-7,y+1,15,14,'#b9a77a');R(g,cx-7,y+1,15,11,'#f1e4be');R(g,cx-6,y+2,13,1,'#fffaf0');
+    bitmap(g,KEY_E,cx-2,y+3,'#273f35');
+    // seta apontando para a porta/entrada
+    bitmap(g,ARROW_DOWN,cx-4,y+19+bob,color,'#1c2a24');
+  }
   function hazards(g,w,behind=false){
     for(const h of w.hazards){
       if(w.scene==='garage'&&(h.warning>0||h.y+h.h<=w.player.y+w.player.h)!==behind)continue;
@@ -179,7 +197,7 @@
       if(w.scene.startsWith('hideout')&&p.h<=8){shelf(g,p);continue;}
       if(w.scene==='sewer'&&EaiAssets.images['market:sewer-ledge']){if(p.h<=20)EaiAssets.tile(g,'market:sewer-ledge',p.x,p.y,p.w,p.h,32);continue;}if(w.scene==='street'&&(p.h<=20||customStreet))continue;EaiAssets.tile(g,p.h>20?'ground':'platform',p.x,p.y,p.w,p.h,p.h>20?24:20);}
     if(w.scene==='street'){
-      R(g,858,188,46,4,'#273f36');for(let x=860;x<902;x+=6)R(g,x,189,2,3,'#90a58b');T(g,'↓ ACESSO AO ESGOTO',880,177,6,'#e7dcac','center');
+      R(g,858,188,46,4,'#273f36');for(let x=860;x<902;x+=6)R(g,x,189,2,3,'#90a58b');if(Math.abs(w.player.x-880)>=70)T(g,'↓ ACESSO AO ESGOTO',880,177,6,'#e7dcac','center');
       T(g,'BADOQUE ↑',1048,24,7,'#ffe6a0','center');
       if(Math.abs(w.player.x-880)<70)portal(g,859,147,'ESGOTO');
       const sac=w.level.width-460;if(w.player.x>sac+120)portal(g,sac+175,147,w.slingshot?'E • ENTRAR':'BADOQUE',w.slingshot?'#c6e098':'#ef9674');
