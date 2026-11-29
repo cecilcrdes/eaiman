@@ -49,8 +49,10 @@ window.EaiAssetConfig.market = {
   // Objetos recortados das folhas novas por tools/extract-objects.py (originais continuam em objetos/ e mercado/).
   trash:'objetos/novos/saco-lixo.png', // Caixas em vista frontal desenhadas por tools/draw-box-art.py.
   crate:'objetos/novos/caixote-frente.png', cardboard:'objetos/novos/caixa-papelao-frente.png', slingshot:'mercado/slingshot.png', cart:'mercado/cart.png',
-  'garage-yard-bg':'mercado/garage-yard-bg.png', 'truck-side':'mercado/truck-side.png',
-  truck:'mercado/truck.png', expired:'mercado/expired.png', mariana:'mercado/mariana.png',
+  'garage-yard-bg':'mercado/garage-yard-bg.png', 'truck-side':'objetos/novos/caminhao-lado-vermelho.png',
+  // Caminhões recortados das folhas novas de mercado/ por tools/extract-objects.py.
+  truck:'objetos/novos/caminhao-frente-vermelho.png', 'truck-2':'objetos/novos/caminhao-frente-roxo.png',
+  'truck-side-2':'objetos/novos/caminhao-lado-roxo.png', expired:'mercado/expired.png', mariana:'mercado/mariana.png',
   neymar:'mercado/neymar.png', 'red-banner':'mercado/red-banner.png',
   // Folha animada do Neymar (recortes em inimigos-animacoes.js); neymar.png fica como reserva.
   'neymar-sheet':'../personagens/Sprite Sheet de Neymar e Caixas fase1.png'

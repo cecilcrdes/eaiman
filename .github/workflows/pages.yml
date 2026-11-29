@@ -25,15 +25,16 @@ jobs:
         uses: actions/checkout@v4
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Montar site
+      - name: Testar
+        run: npm run check && npm test
+      - name: Montar pasta do site
+        # Copia só o que o jogo usa (código, config e imagens referenciadas).
+        # PSDs, PDFs, referências e tmp/ ficam fora do site publicado.
+        run: node tools/build-site.cjs _site
+      - name: Enviar site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-          exclude: |
-            .git/**
-            .github/**
-            node_modules/**
-            tmp/**
+          path: _site
       - name: Publicar site
         id: deployment
         uses: actions/deploy-pages@v4

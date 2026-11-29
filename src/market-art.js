@@ -141,14 +141,14 @@
           R(g,0,h.y,480,h.h,'#e7a15c45');
           T(g,h.vx>0?'BUZINA! →':'← BUZINA!',240,h.y+23,9,'#ffe4a8','center');
         }else{
-          g.save();g.translate(h.x+(h.vx<0?h.w:0),h.y);g.scale(h.vx<0?-1:1,1);obj(g,'truck-side',0,0,h.w,h.h);g.restore();
+          g.save();g.translate(h.x+(h.vx<0?h.w:0),h.y);g.scale(h.vx<0?-1:1,1);obj(g,h.variant&&EaiAssets.images['market:truck-side-2']?'truck-side-2':'truck-side',0,0,h.w,h.h);g.restore();
         }
         continue;
       }
       if(h.warning>0){
         const a=.2+.12*Math.sin(w.time*18);g.fillStyle=`rgba(246,157,85,${a})`;g.fillRect(h.kind==='truck'?h.x:0,h.kind==='truck'?85:h.y,h.kind==='truck'?h.w:480,h.kind==='truck'?185:h.h);
         T(g,h.kind==='truck'?'↓ BUZINA!':'CAIXAS →',h.kind==='truck'?h.x+h.w/2:240,h.kind==='truck'?110:h.y+20,7,'#ffe4a8','center');
-      }else if(h.kind==='truck')obj(g,'truck',h.x,h.y,h.w,h.h);
+      }else if(h.kind==='truck')obj(g,h.variant&&EaiAssets.images['market:truck-2']?'truck-2':'truck',h.x,h.y,h.w,h.h);
       else{box(g,h.x,h.y,30,30);box(g,h.x+24,h.y+10,31,27);box(g,h.x+12,h.y-10,22,23);}
     }
   }

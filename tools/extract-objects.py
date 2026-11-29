@@ -5,7 +5,7 @@ o recorte vai para o tamanho de destino (2x o tamanho no jogo, por causa de reso
 centralizado e apoiado na base, sem distorcer.
 
 Uso: python tools/extract-objects.py
-Gera: assets/jogo/objetos/novos/*.png (as caixas em vista frontal vêm de tools/draw-box-art.py)
+Gera: assets/jogo/objetos/novos/*.png e os caminhões de assets/jogo/mercado/ (as caixas em vista frontal vêm de tools/draw-box-art.py)
 """
 from pathlib import Path
 import numpy as np
@@ -17,6 +17,8 @@ OBJ = ROOT / 'assets/jogo/objetos'
 OUT = OBJ / 'novos'
 URB = 'Sprites urbanos em pixel art retro-2.png'
 FRU = 'Spritesheet de Frutas e Sucos em Pixel Art.png'
+TRUCK_RED = '../mercado/Sprites de Caminhão Mercado em Pixel Art-1.png'
+TRUCK_PURPLE = '../mercado/Caminhão Mercado em Pixel Art-2.png'
 # nome de saída: (folha, ponto dentro do objeto, tamanho no jogo)
 OBJECTS = {
     'bandeira-vermelha': (URB, (230, 190), (24, 28)),
@@ -24,6 +26,11 @@ OBJECTS = {
     'saco-lixo': (URB, (120, 830), (25, 28)),
     'laranja': (FRU, (104, 100), (10, 10)),
     'suco-laranja': (FRU, (100, 570), (12, 15)),
+    # Caminhões do pátio de descarga (de frente, descendo a tela) e da garagem (de lado, cruzando).
+    'caminhao-frente-vermelho': (TRUCK_RED, (270, 520), (48, 58)),
+    'caminhao-lado-vermelho': (TRUCK_RED, (1080, 520), (90, 38)),
+    'caminhao-frente-roxo': (TRUCK_PURPLE, (760, 760), (48, 58)),
+    'caminhao-lado-roxo': (TRUCK_PURPLE, (790, 260), (90, 38)),
 }
 cache = {}
 OUT.mkdir(exist_ok=True)

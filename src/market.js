@@ -226,10 +226,11 @@
         if(overlap(p,e)){if(!e.boss&&p.vy>0&&oldBottom<e.y+12){this.strike(e,2,'stomp');p.vy=-270;}else if(!e.boss&&p.slide>0)this.strike(e,2,'slide');else this.hit();}
       }
     }
-    spawnTruck(x,warning=1.35){this.hazards.push({kind:'truck',x,y:-95,w:48,h:86,warning,vy:210,life:5});}
+    // variant alterna as cores dos caminhões (vermelho/roxo).
+    spawnTruck(x,warning=1.35){this.trucks=(this.trucks||0)+1;this.hazards.push({kind:'truck',x,y:-95,w:48,h:58,warning,vy:210,life:5,variant:this.trucks%2});}
     spawnYardTruck(){
       const right=this.random()<.5,y=this.player.y+this.player.h/2<190?145:200;
-      this.hazards.push({kind:'truck',sideways:true,x:right?-100:490,y,w:90,h:38,warning:1.5,vx:right?205:-205,vy:0,life:4});
+      this.trucks=(this.trucks||0)+1;this.hazards.push({kind:'truck',sideways:true,x:right?-100:490,y,w:90,h:38,warning:1.5,vx:right?205:-205,vy:0,life:4,variant:this.trucks%2});
     }
     updateHazards(dt){
       for(const h of this.hazards){if(h.warning>0){h.warning-=dt;continue;}h.life-=dt;h.y+=h.vy*dt;h.x+=(h.vx||0)*dt;
