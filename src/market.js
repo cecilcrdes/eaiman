@@ -3,7 +3,7 @@
   const E=typeof module!=='undefined'?require('./engine.js'):root.EaiEngine;
   const {World,CHARACTERS,clamp,overlap}=E;
   const ACHIEVEMENTS={sewer:'Por baixo da quebrada',flags:'Bandeiras da Rua de Baixo',mariana:'Aprendiz Teca',neymar:'Estoque em queda',maneco:'Fim do expediente'};
-  const SCENES={street:'Rua da Feirinha',sewer:'Esgoto secreto',cart:'Corredores do Sacolão',mariana:'Banca de Teca',warehouse:'Almoxarifado • Neymar',unloading:'Pátio de descarga',garage:'Garagem • Seu Maneco',rescue:'Ninguém fica pra trás'};
+  const SCENES={street:'Rua da Feirinha',sewer:'Esgoto secreto',cart:'Corredores do Sacolão',mariana:'Banca de Teca',warehouse:'Almoxarifado • Neymar',unloading:'Pátio de descarga',garage:'Garagem • Seu Maneco',rescue:'Ninguém fica pra trás','hideout-1':'Quartinho secreto','hideout-2':'Beco dos fundos'};
   const flagIds=['street-flag-1','street-flag-2','sewer-flag'];
   function cleanCheckpoint(raw){
     if(!raw||raw.version!==2||!['warehouse','unloading','garage','rescue'].includes(raw.scene)||raw.slingshot!==true)return null;
@@ -13,24 +13,44 @@
   }
   function item(id,type,x,y){return {id,type,x,y,w:type==='flag'?14:12,h:type==='flag'?25:15,taken:false};}
   const STREET_GROUND=199;
-  const STREET_LEDGES=[
-    [14,138,271],[140,100,145],[285,145,92],[378,101,100],
-    [500,100,190],[558,54,135],[695,100,300],[695,38,120],[820,54,170],
-    [990,140,118],[990,104,118],[990,68,118],[990,34,118],[990,3,118],
-    [1110,140,170],[1270,128,155],[1270,78,155],[1410,140,112],[1410,100,112],[1410,58,112],
-    [1515,140,125],[1515,104,125],[1515,68,125],[1515,32,125],
-    [1640,140,125],[1640,94,125],[1640,24,125],[1765,140,125],[1765,100,125],[1765,38,125],
-    [1890,140,145],[1890,98,145],[1890,84,145],[1890,20,145],
-    [2040,140,150],[2040,105,150],[2040,82,150],[2200,140,180],[2200,100,180],[2200,80,180],
-    [2385,150,495],
-    [2860,150,95],[2960,132,95],[3060,114,95],[3160,96,95],
-    [3260,140,170],[3300,100,145],[3300,66,145],
-    [3440,154,55],[3495,134,55],[3550,114,55],[3605,94,55],[3660,74,55],
-    [3700,140,220],[3700,102,220],[3700,58,220],
-    [3920,140,120],[3920,104,120],[3920,68,120],[3920,32,120],
-    [4050,140,100],[4140,100,100],[4140,55,345],[4140,8,345]
+  // Superfícies medidas na arte original (cenario_fase1_casas.png, 4600 px). y = topo da laje/telhado.
+  const BASE_LEDGES=[
+    // 0-600: casa de madeira, sobrado rosa, cerca, laje amarela, prédio cinza
+    [40,155,92],[140,145,143],[142,100,143],[140,38,122],[58,27,80],[285,150,92],[378,103,102],[562,103,126],[562,55,126],
+    // 600-1250: varandas, telhado rosa, torre amarela 1 (badogue)
+    [705,100,282],[748,36,74],[757,54,130],[887,57,101],[997,148,102],[997,95,102],[997,48,102],[997,3,102],[1148,149,102],
+    // 1200-1800: casa rosa, prédio branco, torre amarela 2, prédio vermelho
+    [1225,107,87],[1290,72,118],[1405,154,127],[1405,106,127],[1405,57,127],
+    [1533,149,102],[1533,96,102],[1533,49,102],[1533,3,102],[1640,143,128],[1640,90,128],[1640,25,128],
+    // 1768-2390: sobrado rosa, prédio laranja, casa cinza, casa amarela
+    [1768,146,145],[1768,102,145],[1765,38,125],[1928,142,127],[1928,93,127],[1928,20,127],[2062,141,125],[2062,80,125],[2243,128,144],[2243,81,144],
+    // 2400-3420: toldos da feira, galpões de madeira (telhados inclinados em degraus), prédio branco
+    [2400,139,445],[2865,160,30],[2895,150,35],[2935,140,45],[2980,125,45],[3025,110,47],
+    [3072,127,141],[3072,80,141],[3072,32,141],[3213,103,33],[3246,111,34],[3283,124,33],[3316,135,34],[3355,145,33],[3388,156,34],
+    // 3423-3765: sobrado rosa, prédio cinza com telhado inclinado e escada
+    [3423,144,142],[3423,99,142],[3423,52,142],[3565,77,60],[3625,82,30],[3655,89,30],[3685,95,30],
+    [3630,190,15],[3645,179,15],[3660,168,15],[3675,157,15],[3690,146,15],[3705,135,15],[3720,124,15],[3735,113,15],[3750,102,15],
+    // 3765-4140: prédio verde, torre amarela 3, muro
+    [3765,132,155],[3765,68,155],[3922,148,103],[3922,96,103],[3922,48,103],[4025,129,115],
+    // 4140-4600: Sacolão
+    [4140,40,60],[4200,6,258],[4200,83,252],
+    // subida pela lateral: barril, caixote, barril vermelho, muro, cano, toldo da janela, torre vermelha
+    [4450,174,19],[4473,178,32],[4505,158,21],[4512,128,88],[4506,96,11],[4466,131,27],[4466,74,27],[4451,39,59]
   ];
-  function streetItemY(x,height=15){const ledge=STREET_LEDGES.filter(([px,y,w])=>x>=px&&x<=px+w).sort((a,b)=>b[1]-a[1])[0];return (ledge?.[1]??STREET_GROUND)-height;}
+  // A rua longa reaproveita trechos da arte original (o mesmo layout é usado por tools/build-street-panorama.py).
+  // src = faixa x na arte original; dst = onde começa na rua longa; flip = espelhado.
+  const STREET_SEGMENTS=[
+    {src:[0,4140],dst:0},{src:[1405,2395],dst:4140,flip:true},{src:[3423,3765],dst:5130},
+    {src:[2395,3423],dst:5472},{src:[4140,4600],dst:6500}
+  ];
+  const STREET_WIDTH=6960,SACOLAO_SHIFT=6500-4140;
+  const STREET_LEDGES=STREET_SEGMENTS.flatMap(({src:[a,b],dst,flip})=>BASE_LEDGES.filter(([x,,w])=>x>=a&&x+w<=b)
+    .map(([x,y,w])=>[flip?dst+(b-(x+w)):dst+(x-a),y,w]));
+  function streetItemY(x,height=15,surface){if(surface!==undefined)return surface-height;const ledge=STREET_LEDGES.filter(([px,y,w])=>x>=px&&x<=px+w).sort((a,b)=>b[1]-a[1])[0];return (ledge?.[1]??STREET_GROUND)-height;}
+  // Topos das torres e telhados altos que ficam fora da rota principal.
+  const SECRET_ROOFS=[{id:'torre-2',x:1533,y:3,w:102,cans:4},{id:'laranja',x:1928,y:20,w:127,cans:4},{id:'branco',x:3072,y:32,w:141,cans:5},{id:'torre-ext',x:4900,y:3,w:102,cans:4},{id:'sacolao',x:4200+SACOLAO_SHIFT,y:6,w:258,cans:6}];
+  // Portas secretas: E na frente da porta leva a um esconderijo.
+  const SECRET_DOORS=[{scene:'hideout-1',x:238},{scene:'hideout-2',x:4532}];
   function rival(x,i=0){return {kind:'rival',x,y:STREET_GROUND-26,w:16,h:26,origin:x,dir:-1,hp:2,maxHp:2,hit:0,shoot:1.8,boss:false,variant:i%2?2:1};}
   function trash(x,y=STREET_GROUND-20){return {x,y,w:20,h:20,exploded:false};}
   class MarketWorld extends World{
@@ -45,6 +65,7 @@
     get goal(){
       if(this.scene==='street')return this.slingshot?'ATRAVESSE A FAVELA ATÉ O SACOLÃO →':'PEGUE O BADOQUE NA LAJE';
       if(this.scene==='sewer')return 'EXPLORE • E NA ESCADA PARA VOLTAR';
+      if(this.scene.startsWith('hideout'))return 'PEGUE O QUE PUDER • E NA PORTA PARA VOLTAR';
       if(this.scene==='cart')return this.cartMode==='riding'?'↑ / ↓: DESVIE NOS CORREDORES':'ENTRANDO / SAINDO DO CARRINHO';
       if(this.scene==='mariana')return 'MIRE QUANDO TECA APARECER';
       if(this.scene==='warehouse')return this.supports.every(s=>s.hp<=0)?'NEYMAR PERDEU O EQUILÍBRIO!':'ACERTE OS 3 SUPORTES DA ESTANTE';
@@ -65,12 +86,18 @@
       this.level={index:0,width:480,height:270,platforms:[{x:0,y:224,w:480,h:70}],items:[],enemies:[]};this.bags=[];
       Object.assign(this.player,{x:45,y:scene==='street'?STREET_GROUND-27:197,vx:0,vy:0,grounded:false,slide:0,jumps:0,shoot:0,inv:1});
       if(scene==='street'){
-        this.level.width=4600;this.level.platforms=[{x:0,y:STREET_GROUND,w:4600,h:80},...STREET_LEDGES.map(([x,y,w])=>({x,y,w,h:8}))];
-        this.level.items=[...(!this.slingshot?[item('street-sling','slingshot',1036,18)]:[]),item('street-flag-1','flag',205,75),item('street-flag-2','flag',2485,streetItemY(2485,25)),item('street-flag-far','flag',3900,streetItemY(3900,25)),item('street-juice','juice',1010,STREET_GROUND-16),item('street-juice-middle','juice',2360,STREET_GROUND-16),item('street-juice-last','juice',3670,STREET_GROUND-16)];
-        for(const [i,x]of [100,185,230,320,465,590,670,940,1080,1230,1390,1620,1810,2030,2220,2470,2670,2880,3060,3330,3540,3780,3970,4150].entries())this.level.items.push(item('street-can-'+i,'can',x,streetItemY(x)));
-        this.level.enemies=[770,1120,1530,1910,2290,2670,3030,3530,4000].map((x,i)=>rival(x,i));this.bags=[trash(735),trash(1090),trash(1495),trash(1850),trash(2385),trash(2970),trash(3540),trash(4110)];
+        this.level.width=STREET_WIDTH;this.level.platforms=[{x:0,y:STREET_GROUND,w:STREET_WIDTH,h:80},...STREET_LEDGES.map(([x,y,w])=>({x,y,w,h:8}))];
+        this.level.items=[...(!this.slingshot?[item('street-sling','slingshot',1040,streetItemY(1040,15,48))]:[]),item('street-flag-1','flag',205,75),item('street-flag-2','flag',2485,streetItemY(2485,25)),item('street-flag-far','flag',3900,streetItemY(3900,25)),
+          item('street-juice','juice',1010,STREET_GROUND-16),item('street-juice-middle','juice',2360,STREET_GROUND-16),item('street-juice-last','juice',3670,STREET_GROUND-16),item('street-juice-ext','juice',5480,STREET_GROUND-16)];
+        const cans=[100,185,230,320,465,590,670,940,1080,1230,1390,1620,1810,2030,2220,2470,2670,2880,3060,3330,3540,3780,3970,
+          4230,4380,4520,4690,4850,5060,5210,5380,5560,5730,5900,6080,6260,6420,4150+SACOLAO_SHIFT];
+        for(const [i,x]of cans.entries())this.level.items.push(item('street-can-'+i,'can',x,streetItemY(x)));
+        // Telhados secretos: fora do caminho principal, com latinhas extras.
+        for(const spot of SECRET_ROOFS)for(let k=0;k<spot.cans;k++)this.level.items.push(item(`street-secret-${spot.id}-${k}`,'can',spot.x+12+k*18,spot.y-15));
+        this.level.enemies=[770,1120,1530,1910,2290,2670,3030,3530,4000,4400,4800,5250,5700,6100,6420].map((x,i)=>rival(x,i));
+        this.bags=[trash(735),trash(1090),trash(1495),trash(1850),trash(2385),trash(2970),trash(3540),trash(4110),trash(4650),trash(5350),trash(6000)];
         if(returning&&this.sceneCache.street){this.level=this.sceneCache.street.level;this.bags=this.sceneCache.street.bags;}
-        if(returning){this.player.x=520;this.player.y=STREET_GROUND-27;}
+        if(returning){this.player.x=this.returnX??520;this.player.y=STREET_GROUND-27;}
       }else if(scene==='sewer'){
         this.level.height=620;this.level.platforms=[{x:0,y:570,w:480,h:70}];
         for(let i=0;i<10;i++)this.level.platforms.push({x:i%2?250:80,y:525-i*45,w:130,h:10});
@@ -79,6 +106,20 @@
         for(let i=0;i<12;i++)this.level.items.push(item('sewer-can-'+i,'can',150+i%6*30,Math.floor(i/6)?552:324));
         if(this.sceneCache.sewer){this.level=this.sceneCache.sewer.level;this.bags=this.sceneCache.sewer.bags;}
         this.award('sewer');
+      }else if(scene==='hideout-1'){
+        // Quartinho secreto: prateleiras com latinhas, suco no alto.
+        this.level.platforms.push({x:110,y:178,w:90,h:8},{x:235,y:140,w:80,h:8},{x:345,y:104,w:95,h:8},{x:262,y:66,w:72,h:8});
+        this.player.x=40;this.player.y=197;
+        const spots=[[130,178],[160,178],[255,140],[285,140],[360,104],[390,104],[420,104],[278,66],[308,66]];
+        this.level.items=spots.map(([x,y],i)=>item('street-secret-quarto-'+i,'can',x,y-15));
+        this.level.items.push(item('street-secret-quarto-juice','juice',410,104-16));
+      }else if(scene==='hideout-2'){
+        // Beco dos fundos: pilhas de caixas e uma laje no alto.
+        this.level.platforms.push({x:120,y:196,w:60,h:28},{x:190,y:168,w:56,h:56},{x:262,y:134,w:52,h:8},{x:330,y:100,w:120,h:8},{x:60,y:120,w:70,h:8});
+        this.player.x=40;this.player.y=197;
+        const spots=[[135,196],[205,168],[225,168],[275,134],[345,100],[370,100],[395,100],[420,100],[75,120],[100,120]];
+        this.level.items=spots.map(([x,y],i)=>item('street-secret-beco-'+i,'can',x,y-15));
+        this.level.items.push(item('street-secret-beco-juice','juice',430,100-16));
       }else if(scene==='cart'){
         this.level.width=1950;this.cartMode='boarding';this.cartLane=1;this.cartX=35;this.player.x=35;this.player.y=150;
         this.cartObstacles=[];
@@ -236,13 +277,21 @@
       }else{this.exitTime+=dt;p.x+=dt*35;p.y=197-Math.sin(Math.min(this.exitTime,1)*Math.PI)*36;if(this.exitTime>1.2){this.enter('mariana');this.setCheckpoint(false);}}
       this.camera=clamp(p.x-145,0,this.level.width-480);
     }
+    checkSecretRoofs(){
+      const p=this.player;if(!p.grounded)return;this.secretRoofs??=new Set();
+      const spot=SECRET_ROOFS.find(r=>Math.abs(p.y+p.h-r.y)<2&&p.x+p.w>r.x&&p.x<r.x+r.w);
+      if(spot&&!this.secretRoofs.has(spot.id)){this.secretRoofs.add(spot.id);this.event('hint',{text:`Telhado secreto! (${this.secretRoofs.size}/${SECRET_ROOFS.length})`});}
+    }
     interact(input){
       const p=this.player;if(!input.interact||this.prev.interact)return;
       if(this.scene==='street'){
-        if(Math.abs(p.x-880)<50&&p.y>STREET_GROUND-29){this.enter('sewer');return;}
-        if(p.x>4340){if(!this.slingshot){this.hint('O Sacolão está fechado! Volte à laje e pegue o badogue.');return;}this.enter('cart');this.setCheckpoint(false);return;}
+        if(Math.abs(p.x-880)<50&&p.y>STREET_GROUND-29){this.returnX=520;this.enter('sewer');return;}
+        const door=SECRET_DOORS.find(d=>Math.abs(p.x+p.w/2-d.x)<16&&p.y>STREET_GROUND-29);
+        if(door){this.returnX=door.x-p.w/2;this.enter(door.scene);return;}
+        if(p.x>4340+SACOLAO_SHIFT){if(!this.slingshot){this.hint('O Sacolão está fechado! Volte à laje e pegue o badogue.');return;}this.enter('cart');this.setCheckpoint(false);return;}
       }
       if(this.scene==='sewer'&&p.x>60&&p.x<220&&p.y<175){this.enter('street',true);return;}
+      if(this.scene.startsWith('hideout')&&p.x<70&&p.grounded){this.enter('street',true);return;}
       if(this.scene==='unloading'&&this.stageTime>=22&&p.x>390){this.enter('garage');this.setCheckpoint(true);}
     }
     step(dt,input={}){
@@ -264,7 +313,7 @@
         this.movement(dt,input);
         if(this.status!=='playing')return;
         if(input.shoot)this.fire(input);
-        this.collect();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
+        this.collect();if(this.scene==='street')this.checkSecretRoofs();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
         if(this.status!=='playing')return;
         if(this.transitionTimer>0){this.transitionTimer-=dt;if(this.transitionTimer<=0){
           if(this.scene==='mariana'){this.enter('warehouse');this.player.hp=this.player.maxHp;this.setCheckpoint(true);}
@@ -272,12 +321,12 @@
           else if(this.scene==='garage'){this.enter('rescue');this.setCheckpoint(true);}
         }}
         if(this.status==='playing')this.interact(input);
-        this.camera=clamp(p.x-175,0,Math.max(0,this.level.width-480));this.cameraY=clamp(p.y-125,0,Math.max(0,this.level.height-270));
+        this.camera=clamp(p.x-175,0,Math.max(0,this.level.width-480));this.cameraY=clamp(p.y-(this.scene==='street'?40:125),this.scene==='street'?-56:0,Math.max(0,this.level.height-270));
       }
       for(const f of this.particles){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=220*dt;f.life-=dt;}this.particles=this.particles.filter(f=>f.life>0);
       for(const x of this.explosions)x.life-=dt;this.explosions=this.explosions.filter(x=>x.life>0);
       this.prev={...input};
     }
   }
-  const api={MarketWorld,ACHIEVEMENTS,SCENES,cleanCheckpoint};if(typeof module!=='undefined')module.exports=api;root.EaiMarket=api;
+  const api={MarketWorld,ACHIEVEMENTS,SCENES,cleanCheckpoint,STREET_LEDGES,STREET_SEGMENTS,STREET_WIDTH,SECRET_ROOFS,SECRET_DOORS,BASE_LEDGES};if(typeof module!=='undefined')module.exports=api;root.EaiMarket=api;
 })(typeof window!=='undefined'?window:globalThis);

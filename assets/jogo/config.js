@@ -21,17 +21,18 @@ window.EaiAssetConfig = {
     }
   },
   scenes: {
-    market: {sky:'cenarios/market-ceu.png',street:'cenarios/market-rua.png',rival:'inimigos/market-rival-sheet.png',rival2:'../personagens/Folha de sprites inimigo2 fase1.png',boss:'inimigos/market-chefe.png',flag:'objetos/bandeira-market.png'},
+    market: {sky:'cenarios/market-ceu.png',street:'cenarios/market-rua.png',rival:'inimigos/market-rival-sheet.png',rival2:'../personagens/Folha de sprites inimigo2 fase1.png',boss:'inimigos/market-chefe.png',flag:'objetos/novos/bandeira-vermelha.png'},
     field: {sky:'cenarios/field-ceu.png',street:'cenarios/field-rua.png',rival:'inimigos/field-rival-sheet.png',boss:'inimigos/field-boss-sheet.png',flag:'objetos/bandeira-field.png'},
     school: {sky:'cenarios/school-ceu.png',street:'cenarios/school-rua.png',rival:'inimigos/school-rival-sheet.png',boss:'inimigos/school-boss-sheet.png',flag:'objetos/bandeira-school.png'},
     rooftop: {sky:'cenarios/rooftop-ceu.png',street:'cenarios/rooftop-rua.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
   },
-  objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/latinha.png',juice:'objetos/suco.png',bread:'objetos/sonho.png',fruit:'objetos/fruta.png',cat:'objetos/juca.png'}
+  objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
 };
 window.EaiAssetConfig.scenery = {
   marketSheet:'../personagens/assets cenario fase1.png',
-  marketHouses:'../personagens/cenario_fase1_casas.png',
-  marketFloorPanorama:'../personagens/cenario_fase1_chao.png',
+  // Rua longa: gerados por tools/build-street-panorama.py a partir de cenario_fase1_casas.png / _chao.png.
+  marketHouses:'../personagens/cenario_fase1_casas_longa.png',
+  marketFloorPanorama:'../personagens/cenario_fase1_chao_longa.png',
   favelaSheet:'../personagens/assets cenario2-1 fase1.png',
   stallsSheet:'../personagens/assets cenario3 fase1.png',
   marketParallax:'../personagens/assetsparallax.png',
@@ -41,10 +42,13 @@ window.EaiAssetConfig.scenery = {
 };
 // Novas áreas do Mercado. PNG e WebP podem ser usados nesses mesmos caminhos.
 window.EaiAssetConfig.market = {
-  'sewer-bg':'mercado/sewer-bg.png', 'cart-bg':'mercado/cart-bg.png',
+  // Esgoto em pixel art gerado por tools/draw-sewer-art.py (sewer-bg.png antigo fica como reserva).
+  'sewer-bg':'mercado/esgoto-fundo.png', 'sewer-ledge':'mercado/esgoto-laje.png', 'cart-bg':'mercado/cart-bg.png',
   'mariana-bg':'mercado/mariana-bg.png', 'warehouse-bg':'mercado/warehouse-bg.png',
   'unloading-bg':'mercado/unloading-bg.png', 'garage-bg':'mercado/garage-bg.png',
-  trash:'mercado/trash.png', slingshot:'mercado/slingshot.png', cart:'mercado/cart.png',
+  // Objetos recortados das folhas novas por tools/extract-objects.py (originais continuam em objetos/ e mercado/).
+  trash:'objetos/novos/saco-lixo.png', // Caixas em vista frontal desenhadas por tools/draw-box-art.py.
+  crate:'objetos/novos/caixote-frente.png', cardboard:'objetos/novos/caixa-papelao-frente.png', slingshot:'mercado/slingshot.png', cart:'mercado/cart.png',
   'garage-yard-bg':'mercado/garage-yard-bg.png', 'truck-side':'mercado/truck-side.png',
   truck:'mercado/truck.png', expired:'mercado/expired.png', mariana:'mercado/mariana.png',
   neymar:'mercado/neymar.png', 'red-banner':'mercado/red-banner.png',
