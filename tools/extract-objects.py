@@ -5,7 +5,7 @@ o recorte vai para o tamanho de destino (2x o tamanho no jogo, por causa de reso
 centralizado e apoiado na base, sem distorcer.
 
 Uso: python tools/extract-objects.py
-Gera: assets/jogo/objetos/novos/*.png (as caixas em vista frontal vêm de tools/draw-box-art.py)
+Gera: assets/jogo/objetos/novos/*.png (caixas frontais: tools/draw-box-art.py; caminhões 3/4: tools/truck-perspective.py)
 """
 from pathlib import Path
 import numpy as np

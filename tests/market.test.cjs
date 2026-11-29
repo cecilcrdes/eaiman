@@ -73,7 +73,7 @@ test('garage trucks cross the yard laterally after warning and can be dodged in 
  const initial=w.player.y;tick(w,30,{up:true});assert.ok(w.player.y<initial-30);
  w.player.inv=0;const hp=w.player.hp;h.warning=0;h.x=w.player.x;w.updateHazards(.01);assert.equal(w.player.hp,hp);
  w.player.y=h.y;w.updateHazards(.01);assert.equal(w.player.hp,hp-2);
- assert.ok(h.x>start);assert.equal(h.y,200);
+ assert.ok(h.x>start);assert.equal(h.y+h.h,238); // base da faixa da frente (colisão só na altura das rodas)
 });
 
 test('garage movement stays on the yard and checkpoint restores the new arena',()=>{
