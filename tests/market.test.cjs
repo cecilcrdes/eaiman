@@ -1,17 +1,17 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {MarketWorld,cleanCheckpoint}=require('../src/market.js');
+const {MarketWorld,cleanCheckpoint,STREET_LEDGES,STREET_WIDTH,SECRET_ROOFS,SECRET_DOORS}=require('../src/market.js');
 const {cleanSave}=require('../src/engine.js');
 const tick=(w,n,input={})=>{for(let i=0;i<n;i++)w.step(1/60,input);};
 function winMariana(w){w.slingshot=true;w.enter('mariana');const boss=w.boss;boss.visible=true;boss.hit=0;w.strike(boss,9);tick(w,90);}
 
 test('Sacolão rejects missing badogue and allows backtracking to the street',()=>{
- const w=new MarketWorld();w.player.x=4400;tick(w,1,{interact:true});assert.equal(w.scene,'street');assert.ok(w.events.some(e=>e.type==='hint'&&e.text.includes('badogue')));
- tick(w,20,{left:true});assert.ok(w.player.x<4400);w.slingshot=true;w.player.x=4400;tick(w,1,{interact:true});assert.equal(w.scene,'cart');assert.equal(w.cartMode,'boarding');
+ const door=STREET_WIDTH-200;const w=new MarketWorld();w.player.x=door;tick(w,1,{interact:true});assert.equal(w.scene,'street');assert.ok(w.events.some(e=>e.type==='hint'&&e.text.includes('badogue')));
+ tick(w,20,{left:true});assert.ok(w.player.x<door);w.slingshot=true;w.player.x=door;tick(w,1,{interact:true});assert.equal(w.scene,'cart');assert.equal(w.cartMode,'boarding');
 });
 test('Luketa can climb the real street route and collect the roof slingshot',()=>{
  const w=new MarketWorld();tick(w,20);
- // Varanda da bandeira, depois o prédio de lajes empilhadas até o badogue (x≈1036).
- for(const [x,feet]of [[100,138],[200,100],[1040,199],[1040,140],[1040,104],[1040,68]]){
+ // Varanda baixa e alta do sobrado rosa (bandeira), depois os pisos da torre amarela até o badogue.
+ for(const [x,feet]of [[200,145],[200,100],[1040,199],[1040,148],[1040,95],[1040,48]]){
   let reached=false;
   for(let i=0;i<900;i++){const p=w.player,dx=x-p.x;if(Math.abs(dx)<4&&p.grounded&&Math.abs(p.y+p.h-feet)<=1){reached=true;break;}w.step(1/60,{right:dx>3,left:dx< -3,jump:p.grounded&&Math.abs(dx)<100&&p.y+p.h>feet+1});}
   assert.ok(reached,'Could not reach roof step '+x+'/'+feet);
@@ -88,3 +88,48 @@ test('corrupt checkpoints are rejected and duplicate flags are sanitized',()=>{
  const c=cleanCheckpoint({version:2,scene:'garage',slingshot:true,cans:NaN,collected:['street-flag-1','street-flag-1',{}],redFlag:true});assert.equal(c.cans,0);assert.deepEqual(c.collected,['street-flag-1']);assert.equal(c.redFlag,false);
 });
 
+
+test('street is about 1.5x longer and every ledge sits inside the level',()=>{
+ assert.ok(STREET_WIDTH>=6900);
+ for(const [x,y,w] of STREET_LEDGES){assert.ok(x>=0&&x+w<=STREET_WIDTH,'ledge out of level '+x);assert.ok(y>=0&&y<199,'ledge height '+y);}
+});
+// Procura um pulo (ponto de partida, direção, tempo segurando o direcional) que leve da superfície A à B.
+function canJump(c,a,b,scene='street'){
+ for(const press of [14,3])for(let sx=a.x-10;sx<=a.x+a.w-2;sx+=3)for(const dir of [1,-1])for(let hold=0;hold<=36;hold+=3){
+  const w=new MarketWorld(c);if(scene!=='street')w.enter(scene);w.step(1/60,{});w.level.enemies=[];
+  Object.assign(w.player,{x:sx,y:a.y-w.player.h,vx:0,vy:0,grounded:true,inv:99});w.step(1/60,{});w.step(1/60,{jump:true});
+  for(let i=0;i<120;i++){w.step(1/60,{right:i<hold&&dir>0,left:i<hold&&dir<0,jump:i<press});const p=w.player;
+   if(i>8&&p.grounded){if(Math.abs(p.y+p.h-b.y)<=1&&p.x+p.w>b.x&&p.x<b.x+b.w)return true;break;}}
+ }
+ return false;
+}
+test('every character can climb the Sacolão facade to its secret roof',()=>{
+ const S=x=>x-4140+STREET_WIDTH-460; // x da arte original -> rua longa
+ const ground={x:S(4430),y:199,w:70},roof=[{x:S(4451),y:39,w:59},{x:S(4200),y:6,w:258}];
+ // Degraus baixos: barril, caixote, barril vermelho, muro, cano. A Lea pula alto demais para eles e sobe pelos toldos da janela.
+ const low=[ground,{x:S(4473),y:178,w:32},{x:S(4505),y:158,w:21},{x:S(4512),y:128,w:88},{x:S(4506),y:96,w:11},...roof];
+ const lea=[ground,{x:S(4466),y:131,w:27},{x:S(4466),y:74,w:27},...roof];
+ for(const c of [0,1,2,3]){const route=c===3?lea:low;for(let k=1;k<route.length;k++){
+  const a=route[k-1];
+  assert.ok(canJump(c,a,route[k]),`char ${c} cannot jump ${a.y} -> ${route[k].y}`);
+ }}
+ const w=new MarketWorld();tick(w,2);Object.assign(w.player,{x:S(4300),y:6-w.player.h,vy:0});tick(w,3);
+ assert.ok(w.events.some(e=>e.type==='hint'&&e.text.includes('Telhado secreto')));
+});
+test('secret doors lead to hideouts with items that persist after leaving',()=>{
+ for(const door of SECRET_DOORS){
+  const w=new MarketWorld();tick(w,5);Object.assign(w.player,{x:door.x-w.player.w/2,y:199-w.player.h,vy:0});tick(w,2);
+  tick(w,1,{interact:true});assert.equal(w.scene,door.scene);
+  const it=w.level.items.find(i=>i.type==='can');Object.assign(w.player,{x:it.x,y:it.y,vy:0});tick(w,1);assert.ok(it.taken);
+  Object.assign(w.player,{x:40,y:224-w.player.h,vy:0});tick(w,3);tick(w,1,{interact:true});
+  assert.equal(w.scene,'street');assert.ok(Math.abs(w.player.x+w.player.w/2-door.x)<4,'returns in front of the door');
+  tick(w,2);tick(w,1,{interact:true});assert.equal(w.scene,door.scene);assert.equal(w.level.items.find(i=>i.id===it.id).taken,true);
+ }
+});
+test('every shelf and crate in the hideouts can be reached',()=>{
+ for(const scene of ['hideout-1','hideout-2'])for(const c of [0,2,3]){
+  const w=new MarketWorld(c);w.enter(scene);const P=w.level.platforms;const seen=new Set([0]),queue=[0];
+  while(queue.length){const i=queue.shift();P.forEach((b,j)=>{if(!seen.has(j)&&canJump(c,P[i],b,scene)){seen.add(j);queue.push(j);}});}
+  assert.equal(seen.size,P.length,`${scene}: char ${c} cannot reach every platform`);
+ }
+});

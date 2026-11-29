@@ -1,15 +1,34 @@
 (()=>{
   'use strict';
   const {rect:R,text:T,sprite}=EaiArt;
-  const sceneSizes={sewer:[480,620],cart:[1950,270],mariana:[480,270],warehouse:[480,270],unloading:[480,270],garage:[480,270],'garage-yard':[480,270]};
+  const sceneSizes={sewer:[480,620],'hideout-1':[480,270],'hideout-2':[480,270],cart:[1950,270],mariana:[480,270],warehouse:[480,270],unloading:[480,270],garage:[480,270],'garage-yard':[480,270]};
   function bricks(g,w,h,color='#6b7468'){
     R(g,0,0,w,h,color);for(let y=0;y<h;y+=18){R(g,0,y,w,1,'#172b2730');for(let x=(y/18%2)*22;x<w;x+=44)R(g,x,y,1,18,'#172b2725');}
   }
   function lamp(g,x,y){R(g,x,y,68,5,'#b9c3a7');R(g,x+5,y+2,58,2,'#f8efb8');g.fillStyle='#fff0b50b';g.beginPath();g.moveTo(x,y+5);g.lineTo(x-35,y+125);g.lineTo(x+110,y+125);g.lineTo(x+68,y+5);g.fill();}
-  function box(g,x,y,w=26,h=24){R(g,x,y,w,h,'#ad7e4e');R(g,x+1,y+1,w-2,h-2,'#bb925f');R(g,x+w*.42,y,w*.16,h,'#ddba7a');R(g,x,y+h-2,w,2,'#775c3f');R(g,x+4,y+4,6,5,'#6c5c43');}
+  function box(g,x,y,w=26,h=24){if(EaiAssets.draw(g,'market:cardboard',x,y,w,h))return;R(g,x,y,w,h,'#ad7e4e');R(g,x+1,y+1,w-2,h-2,'#bb925f');R(g,x+w*.42,y,w*.16,h,'#ddba7a');R(g,x,y+h-2,w,2,'#775c3f');R(g,x+4,y+4,6,5,'#6c5c43');}
   function fruit(g,x,y,color){R(g,x,y,7,6,color);R(g,x+1,y-1,5,8,color);R(g,x+3,y-3,1,3,'#596648');R(g,x+1,y+1,2,1,'#fff5ce80');}
   function backgroundRaw(g,scene){
-    if(scene==='sewer'){
+    if(scene==='hideout-1'){
+      // Quartinho secreto: parede de tijolo pintada, piso de taco, janela para a laje.
+      bricks(g,480,270,'#b98a68');R(g,0,0,480,26,'#7d5a46');R(g,0,24,480,3,'#d8b48a');
+      R(g,0,224,480,46,'#6e4a34');for(let x=0;x<480;x+=24)R(g,x,224,1,46,'#4f3324');for(let y=232;y<270;y+=10)R(g,0,y,480,1,'#83583e');
+      R(g,8,150,46,74,'#4a3326');R(g,12,154,38,70,'#6b4a35');R(g,42,190,4,4,'#e1c17a');
+      R(g,330,40,86,50,'#3c5a63');R(g,333,43,80,44,'#8fb7c0');R(g,371,43,3,44,'#3c5a63');R(g,333,63,80,3,'#3c5a63');R(g,326,88,94,5,'#d8b48a');
+      R(g,70,48,44,58,'#e8d9a8');R(g,74,52,36,30,'#c65d48');T(g,'E AÍ',92,94,6,'#3d2b22','center');T(g,'MAN!',92,101,6,'#3d2b22','center');
+      R(g,240,30,2,14,'#3d2b22');R(g,230,44,22,8,'#f6e3a1');g.fillStyle='#f6e3a118';g.beginPath();g.moveTo(232,52);g.lineTo(250,52);g.lineTo(300,224);g.lineTo(180,224);g.fill();
+      T(g,'QUARTINHO SECRETO',240,16,8,'#f3dfb1','center');
+    }else if(scene==='hideout-2'){
+      // Beco dos fundos: muro de tijolo escuro, grafite e varal.
+      bricks(g,480,270,'#5e5a57');R(g,0,0,480,30,'#2e3b3a');for(let x=0;x<480;x+=3)R(g,x,(x*7)%5,1,1,'#f5f0c8');
+      R(g,0,224,480,46,'#4b4a43');for(let x=0;x<480;x+=32)R(g,x,224,1,46,'#3a3933');
+      R(g,8,150,46,74,'#2c2a28');R(g,12,154,38,70,'#3f3b37');R(g,42,190,4,4,'#c9b27a');
+      T(g,'E AÍ',150,90,22,'#d4544a','center');T(g,'MAN',150,114,22,'#f0c14d','center');R(g,92,120,120,3,'#53a39a');
+      R(g,250,40,1,40,'#8a8f88');R(g,470,40,1,40,'#8a8f88');R(g,250,44,220,1,'#c9cbbf');
+      for(const [x,c] of [[270,'#c65d48'],[300,'#4f86a8'],[330,'#e8d070'],[380,'#7aa35b'],[420,'#d98ab0']])R(g,x,45,18,22,c);
+      R(g,440,150,26,74,'#3d6b55');R(g,438,146,30,6,'#2b4d3d');
+      T(g,'BECO DOS FUNDOS',240,18,8,'#e7e0bd','center');
+    }else if(scene==='sewer'){
       bricks(g,480,620,'#777d74');R(g,45,80,390,510,'#354a3e');R(g,50,86,380,499,'#3f5141');R(g,82,0,125,85,'#60725c');
       g.fillStyle='#bed19d20';g.beginPath();g.moveTo(93,75);g.lineTo(192,75);g.lineTo(390,570);g.lineTo(60,570);g.fill();
       R(g,28,60,12,500,'#526b5e');R(g,28,550,85,12,'#526b5e');R(g,94,540,12,22,'#34483c');
@@ -93,8 +112,8 @@
     const ground=EaiAssets.images['scenery:marketFloorPanorama'];
     if(houses){
       // Os PNGs novos são panoramas da fase inteira; desenhe em escala nativa, seguindo a câmera.
-      g.drawImage(houses,0,0,4600,264);
-      if(ground)g.drawImage(ground,0,0,4600,264);
+      g.drawImage(houses,0,0,houses.naturalWidth,264);
+      if(ground)g.drawImage(ground,0,0,ground.naturalWidth,264);
       return true;
     }
     const draw=(id,box,x,y,w,h)=>{const im=EaiAssets.images['scenery:'+id];if(im)g.drawImage(im,...box,x,y,w,h);};
@@ -141,28 +160,39 @@
     const anim=atlas.animations[pose],f=anim.frames[pose==='throw'?Math.min(anim.frames.length-1,Math.floor((t-e._throwAt)*anim.fps)):Math.floor(t*anim.fps)%anim.frames.length],k=34/atlas.referenceHeight;
     g.save();g.imageSmoothingEnabled=!!EaiAssets.config.smooth;g.translate(e.x+e.w/2,e.y+e.h+1);g.scale(e.dir*k,k);g.drawImage(sheet,...f.rect,-f.anchor[0],-f.anchor[1],f.rect[2],f.rect[3]);g.restore();return true;
   }
+  // Prateleira/laje de madeira com mãos-francesas (esconderijos).
+  function shelf(g,p){R(g,p.x,p.y,p.w,6,'#8a5a32');R(g,p.x,p.y,p.w,1,'#c48a52');R(g,p.x,p.y+5,p.w,1,'#4e321c');for(const x of [p.x+6,p.x+p.w-10]){R(g,x,p.y+6,4,10,'#5f3d22');R(g,x+1,p.y+6,1,8,'#8a5a32');}}
+  // Pilha de caixotes de madeira ocupando a plataforma (beco dos fundos).
+  function crates(g,p){const cw=p.w/Math.max(1,Math.round(p.w/30)),ch=p.h/Math.max(1,Math.round(p.h/24));for(let y=p.y;y<p.y+p.h-1;y+=ch)for(let x=p.x;x<p.x+p.w-1;x+=cw)if(!EaiAssets.draw(g,'market:crate',x,y,cw,ch))box(g,x,y,cw,ch);}
   function render(g,w,t){
     g.imageSmoothingEnabled=!!EaiAssets.config.smooth;
     if(w.scene==='street'){
       EaiArt.sky(g,0,w.camera,t);
-      if(EaiAssets.draw(g,'market:street',-Math.floor(w.camera),0,2400,270))EaiAssets.draw(g,'market:street',2400-Math.floor(w.camera),0,2400,270);
+      if(EaiAssets.images['market:street']){for(let x=Math.floor(w.camera/2400)*2400;x<w.camera+480;x+=2400)EaiAssets.draw(g,'market:street',x-Math.floor(w.camera),0,2400,270);}
       else EaiArt.foreground(g,0,w.camera,t);
     }
     else R(g,0,0,480,270,'#243c32');
     g.save();g.translate(-Math.floor(w.camera),-Math.floor(w.cameraY));
     if(w.scene!=='street')background(g,w.scene==='rescue'?'garage':w.scene==='garage'?'garage-yard':w.scene);
     const customStreet= w.scene==='street' ? streetLandmarks(g) : false;
-    if(!['cart','unloading','rescue','garage'].includes(w.scene))for(const p of w.level.platforms){if(p.x+p.w<w.camera||p.x>w.camera+480)continue;if(w.scene==='street'&&(p.h<=20||customStreet))continue;EaiAssets.tile(g,p.h>20?'ground':'platform',p.x,p.y,p.w,p.h,p.h>20?24:20);}
+    if(!['cart','unloading','rescue','garage'].includes(w.scene))for(const p of w.level.platforms){if(p.x+p.w<w.camera||p.x>w.camera+480)continue;if(w.scene==='hideout-2'&&p.h>=28&&p.y<224){crates(g,p);continue;}
+      if(w.scene.startsWith('hideout')&&p.h<=8){shelf(g,p);continue;}
+      if(w.scene==='sewer'&&EaiAssets.images['market:sewer-ledge']){if(p.h<=20)EaiAssets.tile(g,'market:sewer-ledge',p.x,p.y,p.w,p.h,32);continue;}if(w.scene==='street'&&(p.h<=20||customStreet))continue;EaiAssets.tile(g,p.h>20?'ground':'platform',p.x,p.y,p.w,p.h,p.h>20?24:20);}
     if(w.scene==='street'){
       R(g,858,188,46,4,'#273f36');for(let x=860;x<902;x+=6)R(g,x,189,2,3,'#90a58b');T(g,'↓ ACESSO AO ESGOTO',880,177,6,'#e7dcac','center');
-      T(g,'BADOQUE ↑',1044,7,7,'#ffe6a0','center');
+      T(g,'BADOQUE ↑',1048,24,7,'#ffe6a0','center');
       if(Math.abs(w.player.x-880)<70)portal(g,859,147,'ESGOTO');
-      if(w.player.x>4260)portal(g,4315,147,w.slingshot?'E • ENTRAR':'BADOQUE',w.slingshot?'#c6e098':'#ef9674');
+      const sac=w.level.width-460;if(w.player.x>sac+120)portal(g,sac+175,147,w.slingshot?'E • ENTRAR':'BADOQUE',w.slingshot?'#c6e098':'#ef9674');
+      // Portas secretas só se revelam quando Luketa está bem na frente delas.
+      for(const d of EaiMarket.SECRET_DOORS)if(Math.abs(w.player.x+w.player.w/2-d.x)<16&&w.player.y>150)portal(g,d.x-21,147,'E • ENTRAR','#f3d27a');
     }
+    if(w.scene.startsWith('hideout')&&w.player.x<90)portal(g,10,172,'VOLTAR À RUA');
+    if(w.scene==='sewer'&&EaiAssets.images['market:sewer-bg']){for(let k=0;k<14;k++){const x=((k*53+t*22)%500)-10;R(g,x,588+(k*7)%28,6+(k%3)*3,1,'#a9c79a80');}}
     if(w.scene==='sewer'){portal(g,98,110,'VOLTAR À RUA');obj(g,'trash',18,540,24,28);}
     for(const it of w.level.items){if(it.taken)continue;const y=it.y+Math.sin(t*3+it.x)*2;
       if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();obj(g,'slingshot',it.x-4,y-8,24,26);}
-      else EaiAssets.draw(g,it.type==='flag'?'market:flag':it.type,it.x,y,it.type==='flag'?16:it.w,it.type==='flag'?28:it.h);
+      else if(it.type==='flag')EaiAssets.draw(g,'market:flag',it.x-4,y,24,28);
+      else EaiAssets.draw(g,it.type,it.x,y,it.w,it.h);
     }
     for(const b of w.bags)if(!b.exploded)obj(g,'trash',b.x-2,b.y-8,25,28);
     if(w.scene==='cart'){
