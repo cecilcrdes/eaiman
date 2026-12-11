@@ -16,6 +16,7 @@ ART = ROOT / 'assets/personagens'
 source = (ROOT / 'src/market.js').read_text(encoding='utf-8')
 block = re.search(r'const STREET_SEGMENTS=\[(.*?)\];', source, re.S).group(1)
 # Converte o literal JS ({src:[a,b],dst:n,flip:true}) em JSON.
+block = re.sub(r'//[^\n]*', '', block)  # ignora comentários
 segments = json.loads('[' + re.sub(r'(\w+):', r'"\1":', block) + ']')
 width = int(re.search(r'const STREET_WIDTH=(\d+)', source).group(1))
 

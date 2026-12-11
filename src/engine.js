@@ -8,7 +8,7 @@
   ];
   const LEVELS = [
     {name:'O Mercado',area:'FEIRINHA DA COMUNIDADE',boss:'Seu Maneco',team:'Turma da Rua de Baixo',color:'#d66a48',sky:'#a8cbc0',light:'#f3d989',theme:'market',rescue:1,story:'Atravesse a longa rua da comunidade. Pegue o badoque na laje, explore o esgoto secreto, passe pelo Sacolão e vença Teca, Neymar e Seu Maneco para resgatar Tuca.'},
-    {name:'Escola Pública',area:'TERRITÓRIO DAS VALESKAS',boss:'Juju',team:'As Valeskas',color:'#df7297',sky:'#e0bb9a',light:'#f5d78f',theme:'school',rescue:2,story:'Jana está na Escola Pública, território das Valeskas. Enfrente Michelly numa batalha de dança na sala de aula e Juju no teatro para libertá-la.'},
+    {name:'Escola Pública',area:'TERRITÓRIO DAS VALESKAS',boss:'Juju',team:'As Valeskas',color:'#df7297',sky:'#e0bb9a',light:'#f5d78f',theme:'school',rescue:2,story:'Jana está na Escola Pública, território das Valeskas. Atravesse o corredor, o refeitório e a quadra recolhendo bandeiras, enfrente Michelly numa batalha de dança na sala de aula e Juju no teatro para libertá-la.'},
     {name:'O Campinho',area:'BOLA NO PÉ, OLHO NAS PISTAS',boss:'Talinho',team:'Os Craques',color:'#5d9cba',sky:'#9cc8cd',light:'#f6e4a8',theme:'field',rescue:3,story:'Lea está no campinho da Pocinha. Enfrente os Craques e Talinho para reunir os quatro Canários.'},
     {name:'Topo do Morro',area:'A ÚLTIMA ESTRELA',boss:'Vadinho',team:'Equipe do Topo',color:'#a38abe',sky:'#8c9cae',light:'#ecc58f',theme:'rooftop',rescue:null,story:'A Batalha das Estrelas termina lá em cima. Reúna as últimas bandeiras e conquiste o morro com a sua equipe.'}
   ];
@@ -17,28 +17,39 @@
   function cleanSave(raw){
     const n=(v,max)=>Number.isFinite(v)?clamp(Math.floor(v),0,max):0;
     const completed=n(raw?.completed,LEVELS.length),oldBest=raw?.best||[],bestOrder=raw?.campaignVersion===2?[0,1,2,3]:[0,3,2,4];
-    return {campaignVersion:2,completed,selected:n(raw?.selected,3),cans:n(raw?.cans,99999),power:n(raw?.power,2),armor:n(raw?.armor,1),magnet:n(raw?.magnet,1),jump:n(raw?.jump,2),badogue:raw?.badogue===true||completed>0,best:Array.from({length:LEVELS.length},(_,i)=>n(oldBest[bestOrder[i]],999999)),achievements:Array.isArray(raw?.achievements)?[...new Set(raw.achievements.filter(a=>['sewer','flags','mariana','neymar','maneco','michelly','juju'].includes(a)))]:[],marketCheckpoint:root.EaiMarket?.cleanCheckpoint(raw?.marketCheckpoint)||null,schoolCheckpoint:['yard','classroom','theater'].includes(raw?.schoolCheckpoint)?raw.schoolCheckpoint:null};
+    return {campaignVersion:2,completed,selected:n(raw?.selected,3),cans:n(raw?.cans,99999),power:n(raw?.power,2),armor:n(raw?.armor,1),magnet:n(raw?.magnet,1),jump:n(raw?.jump,2),badogue:raw?.badogue===true||completed>0,seenOpening:raw?.seenOpening===true,best:Array.from({length:LEVELS.length},(_,i)=>n(oldBest[bestOrder[i]],999999)),achievements:Array.isArray(raw?.achievements)?[...new Set(raw.achievements.filter(a=>['sewer','flags','mariana','neymar','maneco','michelly','juju'].includes(a)))]:[],marketCheckpoint:root.EaiMarket?.cleanCheckpoint(raw?.marketCheckpoint)||null,schoolCheckpoint:['yard','classroom','theater'].includes(raw?.schoolCheckpoint)?raw.schoolCheckpoint:null};
   }
+  // Fases 2-4: dois blocos de 2.400 px (o segundo espelhado), 10 bandeiras, checkpoint no meio e chefe no fim.
+  const HALF=2400,LEVEL_WIDTH=HALF*2,FLAG_TOTAL=10;
+  const BASE_GROUND=[[0,760],[824,1464],[1536,2400]];
+  // Lajes do bloco original; as duas últimas são as lajes altas das bandeiras extras.
+  const BASE_LEDGES=[[185,185,75],[340,174,130],[560,169,90],[720,177,120],[920,178,100],[1040,135,100],[1200,178,100],[1410,174,170],[1665,178,100],[1795,139,90],[1940,179,80],[600,125,60],[1110,95,60]];
+  const BASE_FLAGS=[395,620,1120,1450,1830];
+  const BASE_CANS=[120,210,245,355,390,580,620,700,850,945,980,1070,1105,1225,1260,1370,1440,1500,1600,1690,1730,1810,1850,1970,2040];
+  const mirror=(x,w=0)=>LEVEL_WIDTH-(x+w);
+  const SCHOOL_ZONES=[{id:'corredor',x:0,w:1600},{id:'refeitorio',x:1600,w:1600},{id:'quadra',x:3200,w:1600}];
   function createLevel(index){
-    const platforms=[{x:0,y:224,w:760,h:70},{x:824,y:224,w:640,h:70},{x:1536,y:224,w:864,h:70}];
-    const ledges=[[185,185,75],[340,174,130],[560,169,90],[720,177,120],[920,178,100],[1040,135,100],[1200,178,100],[1410,174,170],[1665,178,100],[1795,139,90],[1940,179,80]];
-    ledges.forEach(([x,y,w])=>platforms.push({x,y,w,h:12}));
+    const platforms=[];
+    // A Escola é coberta: chão contínuo dividido em corredor, refeitório e quadra (estes dois têm piso próprio na arte).
+    if(index===1)SCHOOL_ZONES.forEach(z=>platforms.push({x:z.x,y:224,w:z.w,h:70,zone:z.id}));
+    else for(const [a,b] of BASE_GROUND){platforms.push({x:a,y:224,w:b-a,h:70});platforms.push({x:mirror(b),y:224,w:b-a,h:70});}
+    for(const [x,y,w] of BASE_LEDGES){platforms.push({x,y,w,h:12});platforms.push({x:mirror(x,w),y,w,h:12});}
+    const surface=x=>platforms.filter(p=>x>=p.x&&x<=p.x+p.w).sort((a,b)=>a.y-b.y)[0];
     const items=[];
-    [120,210,245,355,390,580,620,700,850,945,980,1070,1105,1225,1260,1370,1440,1500,1600,1690,1730,1810,1850,1970,2040].forEach((x,i)=>{
-      const under=platforms.filter(p=>x>=p.x&&x<=p.x+p.w).sort((a,b)=>a.y-b.y)[0];
-      items.push({type:'can',x,y:(under?.y||224)-16,w:8,h:12,id:i,taken:false});
-    });
-    [430,1100,1720].forEach((x,i)=>items.push({type:'flag',x,y:[146,107,150][i],w:12,h:25,taken:false}));
-    [660,1320,2000].forEach(x=>items.push({type:'juice',x,y:207,w:9,h:16,taken:false}));
-    const enemies=[530,930,1290,1610,1890].map((x,i)=>({x,y:198,w:16,h:26,origin:x,dir:i%2?1:-1,hp:index>2?3:2,hit:0,shoot:2+i*.4,boss:false}));
-    if(index!==1)enemies.push({x:2180,y:180,w:27,h:44,origin:2180,dir:-1,hp:8+index*2,maxHp:8+index*2,hit:0,shoot:1.5,boss:true});
-    return {index,width:2400,platforms,items,enemies};
+    [...BASE_CANS,...BASE_CANS.map(x=>mirror(x,8))].forEach((x,i)=>items.push({type:'can',x,y:(surface(x)?.y||224)-16,w:8,h:12,id:i,taken:false}));
+    // A Escola guarda 2 das 10 bandeiras para as batalhas de dança (Michelly e Juju).
+    const flagXs=[...BASE_FLAGS,...BASE_FLAGS.map(x=>mirror(x,12))].slice(0,index===1?FLAG_TOTAL-2:FLAG_TOTAL);
+    flagXs.forEach(x=>items.push({type:'flag',x,y:(surface(x)?.y||224)-25,w:12,h:25,taken:false}));
+    [660,1320,2000].flatMap(x=>[x,mirror(x,9)]).forEach(x=>items.push({type:'juice',x,y:207,w:9,h:16,taken:false}));
+    const enemies=[530,930,1290,1610,1890,2900,3190,3510,3870,4270].map((x,i)=>({x,y:198,w:16,h:26,origin:x,dir:i%2?1:-1,hp:index>2?3:2,hit:0,shoot:2+(i%5)*.4,boss:false}));
+    if(index!==1)enemies.push({x:LEVEL_WIDTH-220,y:180,w:27,h:44,origin:LEVEL_WIDTH-220,dir:-1,hp:8+index*2,maxHp:8+index*2,hit:0,shoot:1.5,boss:true});
+    return {index,width:LEVEL_WIDTH,platforms,items,enemies,flagTotal:FLAG_TOTAL,checkpointX:HALF-20,finishX:LEVEL_WIDTH-110,schoolDoorX:LEVEL_WIDTH-100};
   }
   class World{
     constructor(index,character,upgrades={}){
       this.level=createLevel(index);this.character=CHARACTERS[character]||CHARACTERS[0];this.upgrades=upgrades;
       this.player={x:55,y:185,w:14,h:27,vx:0,vy:0,dir:1,grounded:false,hp:6+(upgrades.armor?2:0),maxHp:6+(upgrades.armor?2:0),inv:0,jumps:0,slide:0,slideCooldown:0,shoot:0};
-      this.camera=0;this.time=0;this.flags=0;this.cans=0;this.checkpoint=index===1;this.particles=[];this.shots=[];this.events=[];this.status='playing';this.prev={};this.bossDefeated=false;
+      this.camera=0;this.time=0;this.flags=0;this.flagTotal=this.level.flagTotal;this.cans=0;this.checkpoint=index===1;this.particles=[];this.shots=[];this.events=[];this.status='playing';this.prev={};this.bossDefeated=false;
       this.schoolStage=index===1?(upgrades.schoolCheckpoint==='classroom'?'michelly':upgrades.schoolCheckpoint==='theater'?'juju':'yard'):null;this.schoolCheckpoint=index===1?(upgrades.schoolCheckpoint||'yard'):null;
       if(this.schoolStage==='michelly'||this.schoolStage==='juju')this.beginDance(this.schoolStage);
     }
@@ -66,8 +77,8 @@
       p.vy+=980*dt;p.y+=p.vy*dt;p.grounded=false;
       for(const s of this.level.platforms){if(p.vy>=0&&oldBottom<=s.y+1&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=0;p.grounded=true;p.jumps=0;}}
       if(p.y>290){p.hp=0;this.status='dead';this.event('dead');}
-      if(p.x>1180&&!this.checkpoint){this.checkpoint=true;this.event('checkpoint');}
-      if(this.level.index===1&&p.x>820){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
+      if(p.x>this.level.checkpointX&&!this.checkpoint){this.checkpoint=true;this.event('checkpoint');}
+      if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
       for(const item of this.level.items){if(item.taken)continue;let range=item.type==='can'&&this.upgrades.magnet?36:5;
         if(overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},item)){
           item.taken=true;if(item.type==='can'){this.cans++;this.event('can');}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
@@ -90,9 +101,9 @@
       this.shots=this.shots.filter(s=>s.life>0);
       for(const f of this.particles){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=220*dt;f.life-=dt;}this.particles=this.particles.filter(f=>f.life>0);
       this.camera=clamp(p.x-175,0,this.level.width-480);
-      if(p.x>2290&&this.status==='playing'&&this.level.index!==1){
-        if(this.flags===3&&this.bossDefeated){this.status='won';this.event('win');}
-        else if(!this.gateNotice||this.time-this.gateNotice>3){this.gateNotice=this.time;this.event('gate',{text:this.flags<3?'Ainda faltam bandeiras! Explore as plataformas.':'Vença o chefe para abrir a passagem!'});}
+      if(p.x>this.level.finishX&&this.status==='playing'&&this.level.index!==1){
+        if(this.flags>=this.flagTotal&&this.bossDefeated){this.status='won';this.event('win');}
+        else if(!this.gateNotice||this.time-this.gateNotice>3){this.gateNotice=this.time;this.event('gate',{text:this.flags<this.flagTotal?`Ainda faltam ${this.flagTotal-this.flags} bandeiras! Explore as plataformas.`:'Vença o chefe para abrir a passagem!'});}
       }
       this.prev={...input};
     }
@@ -105,7 +116,7 @@
       const arrows=['left','up','down','right'];
       let hit=false;for(const k of arrows)if(press('dance'+k[0].toUpperCase()+k.slice(1))){if(k===d.keys[d.index]){d.hits++;hit=true;this.event('danceHit');}else d.misses++;d.index++;d.timer=d.noteTime;break;}
       if(d.timer<=0&&!hit){d.misses++;d.index++;d.timer=d.noteTime;}
-      if(d.index>=d.keys.length){const accuracy=d.hits/d.keys.length;if(accuracy>=.5){if(d.boss==='michelly'){this.schoolCheckpoint='theater';this.schoolStage='transition';this.transitionTimer=2.4;this.event('schoolCheckpoint',{checkpoint:'theater'});this.event('schoolStage',{stage:'transition'});}else{this.bossDefeated=true;this.flags=3;this.cans+=20;this.event('achievement',{id:'juju',title:'Rainha do palco'});this.event('bossDown');this.status='won';this.event('win');}this.event('achievement',{id:d.boss,title:d.boss==='michelly'?'Passo marcado':'Show encerrado'});}
+      if(d.index>=d.keys.length){const accuracy=d.hits/d.keys.length;if(accuracy>=.5){if(d.boss==='michelly'){this.flags=Math.min(this.flagTotal,this.flags+1);this.event('flag');this.schoolCheckpoint='theater';this.schoolStage='transition';this.transitionTimer=2.4;this.event('schoolCheckpoint',{checkpoint:'theater'});this.event('schoolStage',{stage:'transition'});}else{this.bossDefeated=true;this.flags=Math.min(this.flagTotal,this.flags+1);this.event('flag');this.cans+=20;this.event('achievement',{id:'juju',title:'Rainha do palco'});this.event('bossDown');this.status='won';this.event('win');}this.event('achievement',{id:d.boss,title:d.boss==='michelly'?'Passo marcado':'Show encerrado'});}
         else{d.index=0;d.hits=0;d.misses=0;d.timer=1.5;this.event('hint',{text:'Menos de 50%! A música recomeça — acompanha as setas.'});}}
       if(d.boss==='juju'){
         this.waveTimer-=dt;if(this.waveTimer<=0){this.sonicWaves.push({x:455,y:154+Math.random()*48,w:22,h:24,vx:-155,life:3});this.waveTimer=2.1;this.event('soundwave');}
@@ -119,8 +130,8 @@
       }
       p.inv=Math.max(0,p.inv-dt);p.shoot-=dt;
     }
-    retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}Object.assign(p,{x:1190,y:140,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
+    retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}Object.assign(p,{x:this.level.checkpointX+10,y:140,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
   }
-  const api={CHARACTERS,LEVELS,World,createLevel,cleanSave,clamp,overlap};
+  const api={CHARACTERS,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
   if(typeof module!=='undefined')module.exports=api;root.EaiEngine=api;
 })(typeof window!=='undefined'?window:globalThis);
