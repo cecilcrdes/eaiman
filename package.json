@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.cjs",
     "build": "node tools/build-site.cjs",
-    "test": "node --test tests/engine.test.cjs tests/market.test.cjs",
-    "check": "node --check src/engine.js && node --check src/market.js && node --check src/assets.js && node --check src/art.js && node --check src/market-art.js && node --check src/game.js"
+    "test": "node --test tests/engine.test.cjs tests/market.test.cjs tests/cutscene.test.cjs",
+    "check": "node --check src/engine.js && node --check src/market.js && node --check src/assets.js && node --check src/art.js && node --check src/market-art.js && node --check src/cutscene.js && node --check src/game.js"
   }
 }

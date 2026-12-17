@@ -4,6 +4,7 @@
   const entries=[];
   for(const [id,source] of Object.entries(config.characters))entries.push(['character:'+id,typeof source==='string'?source:source.src]);
   for(const [id,src] of Object.entries(config.scenery||{}))entries.push(['scenery:'+id,src]);
+  for(const [id,src] of Object.entries(config.cutscenes||{}))entries.push(['cutscene:'+id,src]);
   for(const [id,src] of Object.entries(config.ui||{}))if(typeof src==='string')entries.push(['ui:'+id,src]);
   for(const [id,src] of Object.entries(config.ui?.screens||{}))entries.push(['screen:'+id,src]);
   for(const [theme,scene] of Object.entries(config.scenes))for(const [part,src] of Object.entries(scene))if(typeof src==='string')entries.push([theme+':'+part,src]);

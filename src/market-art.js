@@ -241,9 +241,11 @@
       obj(g,'red-banner',175,164,36,46);
       const st=w.stageTime,opening=Math.min(st/2,1);R(g,215,48+177*(1-opening),218,177*opening,'#203a30');
       if(st<2)T(g,'A GARAGEM ESTÁ ABRINDO…',240,88,8,'#f3d387','center');
-      const tx=st<6?343:343+(st-6)*105;sprite(g,tx,197,1,t,1,st>6?'run':'idle');
-      if(st<4.5){R(g,tx-1,211,17,3,'#dac18b');R(g,tx+1,216,13,3,'#dac18b');}
-      sprite(g,p.x,197,0,t,1,st>2&&st<4||st>6?'run':'idle');
+      const r=w.rescue||{phase:'talk',line:0,exit:0},lines=EaiMarket.RESCUE_LINES,untieAt=lines.findIndex(l=>l.untie);
+      const tied=r.phase!=='exit'&&(r.phase!=='talk'||r.line<untieAt||r.line===untieAt&&r.shown<lines[untieAt].text.length);
+      const tx=r.phase==='exit'?343+r.exit*105:343;sprite(g,tx,197,1,t,r.phase==='exit'?1:-1,r.phase==='exit'?'run':'idle');
+      if(tied){R(g,tx-1,211,17,3,'#dac18b');R(g,tx+1,216,13,3,'#dac18b');}
+      sprite(g,p.x,197,0,t,1,r.phase==='approach'||r.phase==='exit'?'run':'idle');
     }else if(p.inv<=0||Math.floor(t*14)%2){
       sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
       if(w.slingshot&&p.shoot>.16&&w.scene!=='cart'&&!EaiAssets.config.characters[w.character.id]?.atlas)obj(g,'slingshot',p.x+(p.dir>0?10:-10),p.y+6,13,14);
@@ -260,8 +262,9 @@
     }
     if(w.scene==='unloading'&&w.stageTime<22)T(g,(w.stageTime<11?'CAMINHÕES':'PILHAS DE CAIXAS')+' • '+Math.ceil(22-w.stageTime)+'s',240,51,8,'#fae4a8','center');
     if(w.scene==='rescue'){
-      const caption=w.stageTime<2?'Luketa: Tuca! Eu sabia que você estava aqui.':w.stageTime<4.5?'Tuca: Man, ainda bem! Me tira daqui!':w.stageTime<6?'Luketa solta as cordas.':'Luketa: Bora! Ninguém fica pra trás.';
-      R(g,45,234,390,26,'#17352de8');T(g,caption,240,250,8,'#f6e7ba','center');
+      const r=w.rescue;
+      if(r?.phase==='talk'&&window.EaiCutscene){const line=EaiMarket.RESCUE_LINES[r.line];EaiCutscene.drawDialogue(g,line,r.shown,t,{top:true});if(r.line===0)T(g,'TOQUE / E / ESPAÇO PARA CONTINUAR',240,124,7,'#f6ecd0','center');}
+      else if(r?.phase==='exit'){R(g,45,234,390,26,'#17352de8');T(g,'Luketa e Tuca correm para a escola!',240,250,8,'#f6e7ba','center');}
     }
     if(w.aim&&w.slingshot&&!['cart','rescue','unloading'].includes(w.scene)){
       const x=w.aim.x-w.camera,y=w.aim.y-w.cameraY;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();
