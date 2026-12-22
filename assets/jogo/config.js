@@ -5,11 +5,13 @@ window.EaiAssetConfig = {
   smooth: false,
   resolution: 2,
   characters: {
-    luketa: {src:'../personagens/Folha de sprites do luketa.png',atlas:'luketa'},
+    luketa: {src:'../personagens/luketa1.png',atlas:'luketa'},
     tuca: {src:'../personagens/Folha de sprites tuca.png',atlas:'tuca'},
-    jana: 'personagens/jana.png',
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png'}},
     lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
-    teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'}
+    teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
+    // Michelly não é jogável: aparece na batalha de dança da Escola.
+    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}}
   },
   ui: {
     logo:'interface/logo-principal.png',

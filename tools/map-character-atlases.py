@@ -5,20 +5,12 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    'luketa': 'Folha de sprites do luketa.png',
     'tuca': 'Folha de sprites tuca.png',
     'teca': 'Sprite teca fase1.png',
     'lea': 'Sprite Sheet da lea.png',
 }
 # Cada retângulo isola um quadro; as folhas não usam uma grade regular.
 REGIONS = {
-    'luketa': {
-        'idle': [(30,40,87,171),(130,40,86,171),(225,40,86,171)],
-        'run': [(508,40,92,171),(601,40,94,171),(695,40,96,171),(788,40,95,171),(884,40,97,171),(982,40,101,171)],
-        'shoot': [(330,416,135,163),(465,416,114,163),(576,416,124,163)],
-        'sling': [(802,416,96,163),(913,416,116,163),(1032,416,120,163),(1157,416,131,163)],
-        'slide': [(992,610,165,148),(1157,610,151,148)],
-    },
     'tuca': {
         'idle': [(37,44,83,165),(124,44,81,165),(211,44,83,165)],
         'run': [(484,44,82,165),(567,44,85,165),(653,44,85,165),(738,44,83,165),(821,44,92,165),(912,44,87,165),(1000,44,88,165)],
@@ -112,6 +104,54 @@ for character, filename in SOURCES.items():
     animations['jump']={'fps':1,'loop':False,'frames':[animations['run']['frames'][0]]}
     layouts[character]={'referenceHeight':300 if character=='teca' else 160,'animations':animations}
 
+# Folhas novas (dez/2026): quadros soltos, encontrados automaticamente pela transparência.
+# Os números são a ordem dos quadros na folha, linha por linha, da esquerda para a direita.
+# 'extra' é uma segunda folha do mesmo personagem (carregada como character:<id>:<nome>).
+NEW_SHEETS = {
+    'luketa': {'file':'luketa1.png','poses':{
+        'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'guard':[3,4,5],
+        'shoot':[18,19,22],'sling':[18,21,22,23],'slide':[20,20],'jump':[13],'dance':[3,4,5,23,18,4]}},
+    'jana': {'file':'jana.png','poses':{
+        'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
+        'slide':[21,21],'jump':[20],'punch':[18,22,23]},
+        'extra':{'ataque':('janaataque.png',{'shoot':[7,8,9,10],'sling':[19,20,21],'pickup':[1,2,3,4]})}},
+    'michelly': {'file':'michelly.png','poses':{
+        'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
+        'extra':{'danca':('michelly -dança.png',{
+            'dance':[1,2,3,8,9,10,11,12,13,14,15,24,25],'left':[16,17],'right':[9,10],'up':[20,21,22],'down':[12,13,14],
+            'win':[26,27,28,31],'lose':[29,30]})}},
+}
+
+def frames_by_order(image):
+    import numpy as np
+    from scipy import ndimage
+    alpha=np.array(image.getchannel('A'))>150
+    labels,_=ndimage.label(ndimage.binary_dilation(alpha,iterations=3))
+    boxes=[]
+    for i,s in enumerate(ndimage.find_objects(labels)):
+        if (labels[s]==i+1).sum()>2500:
+            boxes.append((s[1].start,s[0].start,s[1].stop-s[1].start,s[0].stop-s[0].start))
+    boxes.sort(key=lambda b:(round((b[1]+b[3])/190),b[0]))
+    pad=2
+    return [(max(0,x-pad),max(0,y-pad),w+2*pad,h+2*pad) for x,y,w,h in boxes]
+
+def new_layout(spec):
+    animations={}
+    sheets=[(None,spec['file'],spec['poses'])]+[(k,f,p) for k,(f,p) in spec.get('extra',{}).items()]
+    for sheet,filename,poses in sheets:
+        image=Image.open(ROOT/'assets/personagens'/filename)
+        boxes=frames_by_order(image)
+        for pose,indexes in poses.items():
+            frames=[frame(image,boxes[i]) for i in indexes]
+            fps={'idle':3,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
+            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup'],'frames':frames}
+            if sheet: anim['sheet']=sheet
+            animations[pose]=anim
+    return {'referenceHeight':160,'animations':animations}
+
+for character,spec in NEW_SHEETS.items():
+    layouts[character]=new_layout(spec)
+
 target=ROOT/'assets/jogo/animacoes.js'
 target.write_text('// Recortes em pixels das folhas originais. Gerado por tools/map-character-atlases.py.\nwindow.EaiCharacterAtlases = '+json.dumps(layouts,ensure_ascii=False,indent=2)+';\n',encoding='utf-8')
-print('Mapeadas folhas de Luketa, Tuca e Lea; originais preservados.')
+print('Mapeadas folhas de',', '.join(layouts),'; originais preservados.')
