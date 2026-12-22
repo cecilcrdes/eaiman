@@ -110,7 +110,10 @@ for character, filename in SOURCES.items():
 NEW_SHEETS = {
     'luketa': {'file':'luketa1.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'guard':[3,4,5],
-        'shoot':[18,19,22],'sling':[18,21,22,23],'slide':[20,20],'jump':[13],'dance':[3,4,5,23,18,4]}},
+        'punch':[18,19,22],'slide':[20,20],'jump':[13]},
+        'extra':{
+            'badogue':('luketabadogue.png',{'shoot':[5,7,12,13],'sling':[4,8,12,13],'aim':[8,9,10,11],'runshoot':[18,19,20,21]}),
+            'danca':('luketa-dança.png',{'dance':[2,3,4,5,8,9,10,11,15,16,17,18],'win':[19,21,23,7],'lose':[1,0]})}},
     'jana': {'file':'jana.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},

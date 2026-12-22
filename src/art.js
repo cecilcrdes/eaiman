@@ -71,6 +71,11 @@
   }
   // A arte da rua (2400 px) já traz a faixa CHEGADA perto do fim; nas repetições do meio da fase ela é omitida.
   function streetWithoutGate(g,id,x){const img=EaiAssets.images[id];if(!img)return;const s=img.naturalWidth/2400,cut=(a,b,y0,y1)=>g.drawImage(img,a*s,y0*s,(b-a)*s,(y1-y0)*s,x+a,y0,b-a,y1-y0);cut(0,2266,0,270);cut(2266,2362,0,150);cut(2362,2400,0,270);}
+  // Michelly mostra o passo da vez (seta atual); no fim comemora ou fica emburrada.
+  function michellyDancer(g,world,t){
+    const dd=world.dance,key=dd&&!dd.complete?dd.keys[dd.index]:null,pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):key&&dd.timer>dd.noteTime-.9?key:'dance';
+    sprite(g,231,167,{id:'michelly'},t,-1,pose,1.4);
+  }
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
     const l=LEVELS[index],gx=EaiEngine.LEVEL_WIDTH-120-camera;if(gx< -80||gx>480)return;
@@ -118,6 +123,11 @@
       if(!transition){const x=270,y=128;rect(g,x-10,y,20,11,'#81503e');rect(g,x-10,y+11,20,20,'#db6c98');rect(g,x-9,y+2,18,8,'#e0ae72');rect(g,x-15,y+30,12,12,'#674e72');rect(g,x+3,y+30,12,12,'#674e72');rect(g,x+16,y+4,2,24,'#d7c6ae');rect(g,x+14,y+2,8,3,'#eee5ce');
         for(const w of world.sonicWaves||[]){g.strokeStyle='#f7d5fa';g.lineWidth=3;g.beginPath();g.arc(w.x,w.y,9+Math.sin(t*12)*2,-1.1,1.1);g.stroke();g.beginPath();g.arc(w.x,w.y,15+Math.sin(t*12)*2,-1.1,1.1);g.stroke();}
       }
+    }else if(window.EaiAssets?.images['scenery:schoolMichelly']){
+      // Quadra coberta: a imagem cobre a tela inteira (corte central), com o piso da quadra na altura dos pés.
+      const img=EaiAssets.images['scenery:schoolMichelly'],h=300,w=img.naturalWidth*h/img.naturalHeight;
+      g.drawImage(img,240-w/2,-22,w,h);g.fillStyle='rgba(20,30,40,.12)';g.fillRect(0,0,480,270);
+      if(window.EaiAssets?.images['character:michelly'])michellyDancer(g,world,t);text(g,'MICHELLY',240,160,7,'#fff1bd','center');
     }else{
       rect(g,0,0,480,160,'#d7c7a1');rect(g,22,26,436,82,'#788b8a');rect(g,29,32,422,70,'#435b5b');
       rect(g,36,42,100,4,'#d6d1b0');text(g,'SALA DE AULA',86,60,9,'#f2e3b7','center');
@@ -125,14 +135,11 @@
       rect(g,0,171,480,11,'#806044');rect(g,0,182,480,88,'#80664a');rect(g,0,187,480,4,'#c8a46e');
       // Students form a loose dance circle around Luketa and Michelly.
       for(let i=0;i<8;i++){const a=i*Math.PI/4,x=240+Math.cos(a)*82,y=174+Math.sin(a)*10;rect(g,x-6,y-19,12,9,'#754b3c');rect(g,x-7,y-10,14,14,i%2?'#db7297':'#678f92');rect(g,x-6,y+4,5,8,'#42434a');rect(g,x+1,y+4,5,8,'#42434a');}
-      if(window.EaiAssets?.images['character:michelly']){
-        // Michelly mostra o passo da vez (seta atual); no fim comemora ou fica emburrada.
-        const dd=world.dance,key=dd&&!dd.complete?dd.keys[dd.index]:null,pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):key&&dd.timer>dd.noteTime-.9?key:'dance';
-        sprite(g,231,167,{id:'michelly'},t,-1,pose,1.4);
-      }else{rect(g,227,142,25,15,'#5b3e37');rect(g,229,135,21,10,'#d9a879');rect(g,226,153,27,19,'#e574a0');rect(g,228,171,9,10,'#343844');rect(g,242,171,9,10,'#343844');}
+      if(window.EaiAssets?.images['character:michelly'])michellyDancer(g,world,t);
+      else{rect(g,227,142,25,15,'#5b3e37');rect(g,229,135,21,10,'#d9a879');rect(g,226,153,27,19,'#e574a0');rect(g,228,171,9,10,'#343844');rect(g,242,171,9,10,'#343844');}
       text(g,'MICHELLY',240,window.EaiAssets?.images['character:michelly']?160:129,7,'#fff1bd','center');
     }
-    if(world.player){const p=world.player;sprite(g,theater?Math.max(44,Math.min(135,p.x)):p.x,p.y,world.character,t,p.dir,theater?'idle':'dance',1.3);}
+    if(world.player){const p=world.player;sprite(g,theater?Math.max(44,Math.min(135,p.x)):p.x,p.y,world.character,t,p.dir,theater?'idle':world.dance?.complete?(world.dance.hits/world.dance.keys.length>=.5?'win':'lose'):'dance',1.3);}
     if(transition){rect(g,130,88,220,54,'#263d39');text(g,'O TEATRO DA ESCOLA',240,108,12,'#f5d986','center');text(g,'O PALCO ESTÁ CHEGANDO…',240,126,7,'#fff0d0','center');return;}
     if(!d)return;
     rect(g,8,8,176,37,'#203632dd');text(g,theater?'JUJU • BATALHA NO TEATRO':'MICHELLY • BATALHA DE DANÇA',16,21,7,'#fff0c4');text(g,`ACERTOS ${d.hits}/${d.keys.length} • ${Math.floor(d.hits/d.keys.length*100)}%`,16,36,7,'#f4d481');

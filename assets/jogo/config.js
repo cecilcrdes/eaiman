@@ -5,7 +5,7 @@ window.EaiAssetConfig = {
   smooth: false,
   resolution: 2,
   characters: {
-    luketa: {src:'../personagens/luketa1.png',atlas:'luketa'},
+    luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
     tuca: {src:'../personagens/Folha de sprites tuca.png',atlas:'tuca'},
     jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png'}},
     lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
@@ -36,16 +36,18 @@ window.EaiAssetConfig.cutscenes = {
   professor:'cutscenes/professor.png', bento:'cutscenes/bento.png', trofeu:'cutscenes/trofeu.png'
 };
 window.EaiAssetConfig.scenery = {
-  marketSheet:'../personagens/assets cenario fase1.png',
+  marketSheet:'../cenarios/assets cenario fase1.png',
   // Rua longa: gerados por tools/build-street-panorama.py a partir de cenario_fase1_casas.png / _chao.png.
   marketHouses:'../personagens/cenario_fase1_casas_longa.png',
   marketFloorPanorama:'../personagens/cenario_fase1_chao_longa.png',
-  favelaSheet:'../personagens/assets cenario2-1 fase1.png',
-  stallsSheet:'../personagens/assets cenario3 fase1.png',
-  marketParallax:'../personagens/assetsparallax.png',
-  marketGround:'../personagens/assets_chao.png',
-  streetPosts:'../personagens/assetspostes.png',
-  schoolInterior:'../personagens/assets fase 2.png',
+  favelaSheet:'../cenarios/assets cenario2-1 fase1.png',
+  stallsSheet:'../cenarios/assets cenario3 fase1.png',
+  marketParallax:'../cenarios/assetsparallax.png',
+  marketGround:'../cenarios/assets_chao.png',
+  streetPosts:'../cenarios/assetspostes.png',
+  schoolInterior:'../cenarios/assets fase 2.png',
+  // Fundo da batalha de dança da Michelly (quadra coberta da escola).
+  schoolMichelly:'../cenarios/quadra escola.jpeg',
   // Escola: refeitório e quadra em pixel art (tools/draw-school-art.py), 1600 px cada.
   schoolCafeteria:'cenarios/escola-refeitorio.png',
   schoolCourt:'cenarios/escola-quadra.png'
