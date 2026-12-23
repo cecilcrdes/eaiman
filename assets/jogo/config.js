@@ -11,7 +11,9 @@ window.EaiAssetConfig = {
     lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.
-    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}}
+    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}},
+    // Juju também não é jogável: chefe da batalha no teatro.
+    juju: {src:'../personagens/juju.png',atlas:'juju',sheets:{ataques:'../personagens/juju-ataques.png'}}
   },
   ui: {
     logo:'interface/logo-principal.png',
@@ -48,6 +50,8 @@ window.EaiAssetConfig.scenery = {
   schoolInterior:'../cenarios/assets fase 2.png',
   // Fundo da batalha de dança da Michelly (quadra coberta da escola).
   schoolMichelly:'../cenarios/quadra escola.jpeg',
+  // Teatro da escola: batalha da Juju e cutscene de abertura.
+  schoolTheater:'../cenarios/teatro-escola.jpeg',
   // Escola: refeitório e quadra em pixel art (tools/draw-school-art.py), 1600 px cada.
   schoolCafeteria:'cenarios/escola-refeitorio.png',
   schoolCourt:'cenarios/escola-quadra.png'
@@ -56,6 +60,8 @@ window.EaiAssetConfig.scenery = {
 window.EaiAssetConfig.market = {
   // Esgoto em pixel art gerado por tools/draw-sewer-art.py (sewer-bg.png antigo fica como reserva).
   'sewer-bg':'mercado/esgoto-fundo.png', 'sewer-ledge':'mercado/esgoto-laje.png', 'cart-bg':'mercado/cart-bg.png',
+  // Corredor do Sacolão na fuga de carrinho: uma tela (16:9) repetida ao longo da cena.
+  'cart-tile':'../cenarios/sacolao-obstaculos.jpeg',
   'mariana-bg':'mercado/mariana-bg.png', 'warehouse-bg':'mercado/warehouse-bg.png',
   'unloading-bg':'mercado/unloading-bg.png', 'garage-bg':'mercado/garage-bg.png',
   // Objetos recortados das folhas novas por tools/extract-objects.py (originais continuam em objetos/ e mercado/).

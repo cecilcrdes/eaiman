@@ -76,6 +76,12 @@
     const dd=world.dance,key=dd&&!dd.complete?dd.keys[dd.index]:null,pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):key&&dd.timer>dd.noteTime-.9?key:'dance';
     sprite(g,231,167,{id:'michelly'},t,-1,pose,1.4);
   }
+  // Juju canta no palco: solta a onda sonora com o grito e, no fim, comemora ou se irrita.
+  function jujuSinger(g,world,t){
+    const dd=world.dance,fresh=(world.sonicWaves||[]).some(w=>w.x>400);
+    const pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):fresh?'shout':world.player?.shoot>0?'point':'dance';
+    sprite(g,262,145,{id:'juju'},t,-1,pose,1.4);
+  }
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
     const l=LEVELS[index],gx=EaiEngine.LEVEL_WIDTH-120-camera;if(gx< -80||gx>480)return;
@@ -114,7 +120,18 @@
   function schoolArena(g,world,t){
     const d=world.dance,transition=world.schoolStage==='transition',theater=world.schoolStage==='juju';
     rect(g,0,0,480,270,theater||transition?'#241f36':'#d8c49c');
-    if(theater||transition){
+    const theaterImg=window.EaiAssets?.images['scenery:schoolTheater'];
+    if((theater||transition)&&theaterImg){
+      // Teatro da escola: o palco fica atrás e à direita da Juju; o jogador fica no chão do salão, diante das cadeiras.
+      const h=340,w=theaterImg.naturalWidth*h/theaterImg.naturalHeight;g.drawImage(theaterImg,240-w/2,-40,w,h);
+      if(transition){g.fillStyle=`rgba(20,16,30,${Math.max(0,Math.min(1,(world.transitionTimer-1)/1.4))})`;g.fillRect(0,0,480,270);}
+      else{
+        if(window.EaiAssets?.images['character:juju'])jujuSinger(g,world,t);
+        else{const x=270,y=150;rect(g,x-10,y,20,11,'#81503e');rect(g,x-10,y+11,20,20,'#db6c98');rect(g,x-9,y+2,18,8,'#e0ae72');}
+        text(g,'JUJU',270,138,7,'#fff1bd','center');
+        for(const w of world.sonicWaves||[]){g.strokeStyle='#f7d5fa';g.lineWidth=3;g.beginPath();g.arc(w.x,w.y,9+Math.sin(t*12)*2,-1.1,1.1);g.stroke();g.beginPath();g.arc(w.x,w.y,15+Math.sin(t*12)*2,-1.1,1.1);g.stroke();}
+      }
+    }else if(theater||transition){
       rect(g,0,0,480,192,'#563248');for(let x=0;x<480;x+=18)rect(g,x,0,8,185,x%36?'#71384c':'#843d4c');rect(g,0,176,480,17,'#d5a75c');
       // Stage slides in from the right during the entrance beat.
       const slide=transition?Math.max(0,Math.min(1,(2.4-world.transitionTimer)/1.3)):1,off=(1-slide)*360;

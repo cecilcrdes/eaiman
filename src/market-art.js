@@ -106,7 +106,11 @@
   }
   const objectSizes={trash:[26,32],slingshot:[28,30],cart:[48,40],truck:[48,88],'truck-side':[90,38],expired:[12,15],mariana:[32,40],neymar:[28,40],'red-banner':[36,46]};
   function obj(g,id,x,y,w,h){if(EaiAssets.draw(g,'market:'+id,x,y,w,h))return;g.save();g.translate(x,y);g.scale(w/objectSizes[id][0],h/objectSizes[id][1]);objectRaw(g,id);g.restore();}
-  function background(g,scene){if(EaiAssets.draw(g,'market:'+scene+'-bg',0,0,...sceneSizes[scene]))return;backgroundRaw(g,scene);}
+  function background(g,scene){
+    // Fuga de carrinho: a arte do corredor do Sacolão tem uma tela de largura e é repetida até o fim da cena.
+    const tile=scene==='cart'&&EaiAssets.images['market:cart-tile'];
+    if(tile){const [W,H]=sceneSizes.cart,w=tile.naturalWidth*H/tile.naturalHeight;for(let x=0;x<W;x+=w)g.drawImage(tile,Math.floor(x),0,Math.ceil(w)+1,H);return;}
+    if(EaiAssets.draw(g,'market:'+scene+'-bg',0,0,...sceneSizes[scene]))return;backgroundRaw(g,scene);}
   function streetLandmarks(g){
     const houses=EaiAssets.images['scenery:marketHouses'];
     const ground=EaiAssets.images['scenery:marketFloorPanorama'];

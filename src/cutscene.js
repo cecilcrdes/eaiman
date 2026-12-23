@@ -66,7 +66,8 @@
     skip(){this.index=this.lines.length;this.fade=.8;this.done=true;}
     render(g,t){
       const line=this.line;g.imageSmoothingEnabled=false;
-      const bg=image('teatro');if(bg)g.drawImage(bg,0,0,480,270);else R(g,0,0,480,270,'#241f36');
+      const hall=root.EaiAssets?.images['scenery:schoolTheater'],bg=image('teatro');
+      if(hall){const w=hall.naturalWidth*270/hall.naturalHeight;g.drawImage(hall,240-w/2,0,w,270);}else if(bg)g.drawImage(bg,0,0,480,270);else R(g,0,0,480,270,'#241f36');
       // faixa do time apresentado
       if(line.team){const [label,color]=TEAMS[line.team],drop=Math.min(1,this.wait+this.shown/20);R(g,150,68+(drop-1)*30,180,22,'#1c1820');R(g,152,70+(drop-1)*30,176,18,color);T(g,label,240,83+(drop-1)*30,9,'#fff4d8','center');}
       if(line.trophy){const tr=image('trofeu');const y=152+Math.sin(t*3)*1.5;if(tr)g.drawImage(tr,360,y,20,24);else{R(g,364,y,12,12,'#eec448');R(g,362,y+18,16,6,'#785032');}}

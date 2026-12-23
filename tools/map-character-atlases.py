@@ -123,6 +123,11 @@ NEW_SHEETS = {
         'extra':{'danca':('michelly -dança.png',{
             'dance':[1,2,3,8,9,10,11,12,13,14,15,24,25],'left':[16,17],'right':[9,10],'up':[20,21,22],'down':[12,13,14],
             'win':[26,27,28,31],'lose':[29,30]})}},
+    'juju': {'file':'juju.png','poses':{
+        'idle':[0,1,2],'mic':[3,4,5],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'jump':[19],'cheer':[20,21,22]},
+        'extra':{'ataques':('juju-ataques.png',{
+            'dance':[0,1,2,3,4,5,6,7,8,9,10,11],'shout':[12,13,15,16,17],'point':[14],
+            'win':[19,20,7,8],'lose':[21,22,23]})}},
 }
 
 def frames_by_order(image):
@@ -146,7 +151,7 @@ def new_layout(spec):
         boxes=frames_by_order(image)
         for pose,indexes in poses.items():
             frames=[frame(image,boxes[i]) for i in indexes]
-            fps={'idle':3,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
+            fps={'idle':3,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
             anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim
