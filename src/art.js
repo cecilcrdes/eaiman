@@ -160,7 +160,7 @@
       if(world.checkpoint){const cx=world.level.checkpointX;rect(g,cx,199,2,25,'#e7dabc');rect(g,cx+2,199,13,9,'#b8d383');}
       for(const e of world.level.enemies)if(e.hp>0)enemy(g,e,index,t);
       for(const s of world.shots){if(s.sling){rect(g,s.x,s.y,5,5,'#d3caac');rect(g,s.x+1,s.y,3,2,'#fff0c6');}else if(window.EaiAssets?.draw(g,s.enemy?'fruit':'bread',s.x,s.y,8,8))continue;else{rect(g,s.x,s.y,s.w,s.h,s.enemy?'#e68249':'#e8c586');rect(g,s.x+2,s.y+1,3,2,'#fff1bb');}}
-      const p=world.player;if(p.inv<=0||Math.floor(t*13)%2){sprite(g,p.x,p.y,world.character,p.slide>0?(world.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.36-(world.upgrades.power||0)*.055-p.shoot:t,p.dir,p.slide>0?'slide':p.shoot>.03?'shoot':!p.grounded?'jump':Math.abs(p.vx)>0?'run':'idle');if(world.upgrades.badogue&&p.shoot>.08)window.EaiAssets?.draw(g,'market:slingshot',p.x+(p.dir>0?9:-10),p.y+7,13,14);}
+      const p=world.player;if(p.inv<=0||Math.floor(t*13)%2){sprite(g,p.x,p.y,world.character,p.slide>0?(world.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.36-(world.upgrades.power||0)*.055-p.shoot:t,p.dir,p.slide>0?'slide':p.shoot>.03?'shoot':!p.grounded?'jump':Math.abs(p.vx)>0?'run':'idle');if(world.upgrades.badogue&&p.shoot>.08&&!window.EaiAssets?.config.characters[world.character.id]?.sheets?.badogue)window.EaiAssets?.draw(g,'market:slingshot',p.x+(p.dir>0?9:-10),p.y+7,13,14);}
       for(const f of world.particles)rect(g,f.x,f.y,2,2,f.color);
     }else{sprite(g,cam+350,194,0,t,1,'idle',1);sprite(g,cam+398,194,1,t,-1,'idle',1);}
     g.restore();
