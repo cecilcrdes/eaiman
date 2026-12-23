@@ -5,11 +5,13 @@ window.EaiAssetConfig = {
   smooth: false,
   resolution: 2,
   characters: {
-    luketa: {src:'../personagens/Folha de sprites do luketa.png',atlas:'luketa'},
+    luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
     tuca: {src:'../personagens/Folha de sprites tuca.png',atlas:'tuca'},
-    jana: 'personagens/jana.png',
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png'}},
     lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
-    teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'}
+    teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
+    // Michelly não é jogável: aparece na batalha de dança da Escola.
+    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}}
   },
   ui: {
     logo:'interface/logo-principal.png',
@@ -28,17 +30,27 @@ window.EaiAssetConfig = {
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
 };
+// Cutscenes (gerado por tools/draw-cutscene-art.py; pode ser retocado no LibreSprite)
+window.EaiAssetConfig.cutscenes = {
+  teatro:'cutscenes/teatro.png', diretora:'cutscenes/diretora.png', professora:'cutscenes/professora.png',
+  professor:'cutscenes/professor.png', bento:'cutscenes/bento.png', trofeu:'cutscenes/trofeu.png'
+};
 window.EaiAssetConfig.scenery = {
-  marketSheet:'../personagens/assets cenario fase1.png',
+  marketSheet:'../cenarios/assets cenario fase1.png',
   // Rua longa: gerados por tools/build-street-panorama.py a partir de cenario_fase1_casas.png / _chao.png.
   marketHouses:'../personagens/cenario_fase1_casas_longa.png',
   marketFloorPanorama:'../personagens/cenario_fase1_chao_longa.png',
-  favelaSheet:'../personagens/assets cenario2-1 fase1.png',
-  stallsSheet:'../personagens/assets cenario3 fase1.png',
-  marketParallax:'../personagens/assetsparallax.png',
-  marketGround:'../personagens/assets_chao.png',
-  streetPosts:'../personagens/assetspostes.png',
-  schoolInterior:'../personagens/assets fase 2.png'
+  favelaSheet:'../cenarios/assets cenario2-1 fase1.png',
+  stallsSheet:'../cenarios/assets cenario3 fase1.png',
+  marketParallax:'../cenarios/assetsparallax.png',
+  marketGround:'../cenarios/assets_chao.png',
+  streetPosts:'../cenarios/assetspostes.png',
+  schoolInterior:'../cenarios/assets fase 2.png',
+  // Fundo da batalha de dança da Michelly (quadra coberta da escola).
+  schoolMichelly:'../cenarios/quadra escola.jpeg',
+  // Escola: refeitório e quadra em pixel art (tools/draw-school-art.py), 1600 px cada.
+  schoolCafeteria:'cenarios/escola-refeitorio.png',
+  schoolCourt:'cenarios/escola-quadra.png'
 };
 // Novas áreas do Mercado. PNG e WebP podem ser usados nesses mesmos caminhos.
 window.EaiAssetConfig.market = {

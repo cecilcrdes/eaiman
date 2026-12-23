@@ -42,7 +42,7 @@ Nomes: market = Mercado; school = Escola Pública; field = Campinho; rooftop = T
 
 A primeira fase usa uma rua de 4.600 unidades de largura, quase dez telas até o Sacolão. O esgoto, as lajes, as bandeiras e as fachadas são distribuídos ao longo dela. As pranchas `assets cenario fase1.png`, `assets cenario2-1 fase1.png` e `assets cenario3 fase1.png` são usadas como cenários sobrepostos. As casas foram reduzidas para a escala do Luketa; as marquises e beiradas originais formam as plataformas, com colisões ajustadas para ficarem sobre essas estruturas em `src/market.js`. Edite o PNG/PSD original ou ajuste os recortes em `src/market-art.js`.
 
-O Mercado usa `personagens/assetsparallax.png` como fundo distante com rolagem lenta, `personagens/assets_chao.png` no piso e `personagens/assetspostes.png` nos postes da rua. Os três PNGs têm **1672 × 941 px**. A Escola Pública usa os corredores do atlas `personagens/assets fase 2.png` (**1536 × 1024 px**). As colisões permanecem separadas das imagens.
+O Mercado usa `cenarios/assetsparallax.png` como fundo distante com rolagem lenta, `cenarios/assets_chao.png` no piso e `cenarios/assetspostes.png` nos postes da rua. Os três PNGs têm **1672 × 941 px**. A Escola Pública usa os corredores do atlas `cenarios/assets fase 2.png` (**1536 × 1024 px**). As colisões permanecem separadas das imagens.
 
 ## Objetos
 
@@ -87,4 +87,4 @@ O combate de Maneco usa o fundo adicional jogo/mercado/garage-yard-bg.png (960 �
 
 ## Pranchas de cenário novas
 
-As pranchas `personagens/assets cenario fase1.png`, `personagens/assets cenario2-1 fase1.png` e `personagens/assets cenario3 fase1.png` permanecem originais e alimentam as fachadas da rua longa. A composição por recortes está em `src/market-art.js`, na função `streetLandmarks()`; as plataformas físicas das casas são ajustadas em `src/market.js`. `personagens/Folha de sprites tuca.png` alimenta a personagem jogável Tuca; `personagens/Sprite teca fase1.png` alimenta a chefe Teca. Os recortes editáveis ficam em `jogo/animacoes.js` e `tools/map-character-atlases.py`.
+As pranchas `cenarios/assets cenario fase1.png`, `cenarios/assets cenario2-1 fase1.png` e `cenarios/assets cenario3 fase1.png` permanecem originais e alimentam as fachadas da rua longa. A composição por recortes está em `src/market-art.js`, na função `streetLandmarks()`; as plataformas físicas das casas são ajustadas em `src/market.js`. `personagens/Folha de sprites tuca.png` alimenta a personagem jogável Tuca; `personagens/Sprite teca fase1.png` alimenta a chefe Teca. Os recortes editáveis ficam em `jogo/animacoes.js` e `tools/map-character-atlases.py`.

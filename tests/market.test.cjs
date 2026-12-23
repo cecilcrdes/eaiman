@@ -64,7 +64,14 @@ test('unloading starts with trucks, then sliding piles, then opens the garage',(
 });
 test('Maneco needs explosions to be exposed, grants exactly 20 cans and delays unlock until rescue',()=>{
  const w=new MarketWorld();w.slingshot=true;w.enter('garage');w.player.hp=w.player.maxHp=1000;const e=w.boss;w.strike(e,5);assert.equal(e.hp,24);w.explode(w.bags[0]);assert.ok(e.exposed>0);assert.equal(e.hp,20);e.hit=0;w.strike(e,20);assert.equal(w.cans,20);assert.equal(w.redFlag,true);assert.equal(w.status,'playing');assert.ok(w.achievements.has('maneco'));tick(w,90);assert.equal(w.scene,'rescue');assert.equal(w.status,'playing');
- const cp=cleanCheckpoint(w.snapshot());const restored=new MarketWorld(0,{},cp);assert.equal(restored.cans,20);assert.equal(restored.redFlag,true);tick(restored,550);assert.equal(restored.status,'won');assert.equal(restored.cans,20);assert.equal(restored.events.filter(e=>e.type==='win').length,1);
+ const cp=cleanCheckpoint(w.snapshot());const restored=new MarketWorld(0,{},cp);assert.equal(restored.cans,20);assert.equal(restored.redFlag,true);tick(restored,550);assert.equal(restored.status,'playing');assert.equal(restored.rescue.phase,'talk');for(let i=0;i<600&&restored.status==='playing';i++)restored.step(1/60,i%6===0?{interact:true}:{});assert.equal(restored.status,'won');assert.equal(restored.cans,20);assert.equal(restored.events.filter(e=>e.type==='win').length,1);
+});
+test('rescue dialogue: taps finish the line first, then advance; idle lines advance on their own',()=>{
+ const {RESCUE_LINES}=require('../src/market.js');assert.ok(RESCUE_LINES.length>=8);assert.ok(RESCUE_LINES.some(l=>l.untie));
+ const w=new MarketWorld();w.slingshot=true;w.enter('rescue');tick(w,4*60+2);const r=w.rescue;assert.equal(r.phase,'talk');assert.equal(r.line,0);assert.ok(w.player.x>=299);
+ w.step(1/60,{interact:true});assert.equal(r.shown,RESCUE_LINES[0].text.length);assert.equal(r.line,0);
+ w.step(1/60,{interact:true});assert.equal(r.line,0,'holding the key must not skip lines');w.step(1/60,{});w.step(1/60,{jump:true});assert.equal(r.line,1);
+ tick(w,60*9);assert.equal(r.line,2,'a finished line advances by itself after a pause');
 });
 test('garage trucks cross the yard laterally after warning and can be dodged in depth',()=>{
  const w=new MarketWorld(0,{},null,()=>0);w.enter('garage');w.spawnYardTruck();const h=w.hazards[0];
