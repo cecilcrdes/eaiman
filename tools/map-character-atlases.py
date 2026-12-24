@@ -93,7 +93,8 @@ for character, filename in SOURCES.items():
         animations[pose]={'fps':3 if pose=='idle' else 12,'loop':pose in ['idle','run'],'frames':frames}
     # A folha não possui salto livre isolado; usamos a pose de corrida com pernas recolhidas.
     animations['jump']={'fps':1,'loop':False,'frames':[animations['run']['frames'][0]]}
-    layouts[character]={'referenceHeight':300 if character=='teca' else 160,'animations':animations}
+    # Lea (folha antiga) tem o corpo menor no quadro: ajusta para ficar da altura dos outros.
+    layouts[character]={'referenceHeight':300 if character=='teca' else 151 if character=='lea' else 160,'animations':animations}
 
 # Folhas novas (dez/2026): quadros soltos, encontrados automaticamente pela transparência.
 # Os números são a ordem dos quadros na folha, linha por linha, da esquerda para a direita.
@@ -120,15 +121,15 @@ NEW_SHEETS = {
             'dance':[1,2,3,8,9,10,11,12,13,14,15,24,25],'left':[16,17],'right':[9,10],'up':[20,21,22],'down':[12,13,14],
             'win':[26,27,28,31],'lose':[29,30]})}},
     # Professores da cutscene de abertura (não jogáveis).
-    'katia': {'file':'diretora katia1.png','poses':{
+    'katia': {'adult':True,'file':'diretora katia1.png','poses':{
         'idle':[0,1],'walk':[6,7,8,9,10,11],'cheer':[19,20]},
         'extra':{'mic':('diretora katia.png',{'talk':[0,1,2,6,7],'announce':[20,21]}),
                  'papel':('diretora katiafalando.png',{'read':[21,22,23]})}},
-    'paty': {'file':'profpaty.png','poses':{
+    'paty': {'adult':True,'file':'profpaty.png','poses':{
         'idle':[0,1,2],'talk':[2,23,0,5],'cheer':[19,20],'point':[22]}},
-    'carlos': {'file':'profcarlos.png','poses':{
+    'carlos': {'adult':True,'file':'profcarlos.png','poses':{
         'idle':[0,1,2,3],'talk':[6,7,10,11],'whistle':[12,13,14,15]}},
-    'bento': {'file':'bentofalando.png','poses':{
+    'bento': {'adult':True,'file':'bentofalando.png','poses':{
         'idle':[0,1,2],'talk':[2,3,4,5,6,7,8,9,10,11],'shout':[18,19,20,21,22,23]}},
     'juju': {'file':'juju.png','poses':{
         'idle':[0,1,2],'mic':[3,4,5],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'jump':[19],'cheer':[20,21,22]},
@@ -150,6 +151,8 @@ def frames_by_order(image):
     pad=2
     return [(max(0,x-pad),max(0,y-pad),w+2*pad,h+2*pad) for x,y,w,h in boxes]
 
+ADULT_SCALE=1.06
+
 def new_layout(spec):
     animations={}
     sheets=[(None,spec['file'],spec['poses'])]+[(k,f,p) for k,(f,p) in spec.get('extra',{}).items()]
@@ -162,7 +165,11 @@ def new_layout(spec):
             anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim
-    return {'referenceHeight':160,'animations':animations}
+    # Todos com a mesma altura na tela: a altura do quadro parado vira a referência
+    # (176 px na folha = altura do Luketa). Adultos ficam só um pouco mais altos.
+    heights=sorted(f['rect'][3] for f in animations['idle']['frames'])
+    reference=heights[len(heights)//2]*160/176/(ADULT_SCALE if spec.get('adult') else 1)
+    return {'referenceHeight':round(reference,1),'animations':animations}
 
 for character,spec in NEW_SHEETS.items():
     layouts[character]=new_layout(spec)

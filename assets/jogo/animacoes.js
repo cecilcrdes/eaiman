@@ -270,7 +270,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "lea": {
-    "referenceHeight": 160,
+    "referenceHeight": 151,
     "animations": {
       "idle": {
         "fps": 3,
@@ -767,7 +767,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "luketa": {
-    "referenceHeight": 160,
+    "referenceHeight": 160.0,
     "animations": {
       "idle": {
         "fps": 3,
@@ -1559,7 +1559,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "tuca": {
-    "referenceHeight": 160,
+    "referenceHeight": 163.6,
     "animations": {
       "idle": {
         "fps": 3,
@@ -2054,7 +2054,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "jana": {
-    "referenceHeight": 160,
+    "referenceHeight": 159.1,
     "animations": {
       "idle": {
         "fps": 3,
@@ -2581,7 +2581,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "michelly": {
-    "referenceHeight": 160,
+    "referenceHeight": 169.1,
     "animations": {
       "idle": {
         "fps": 3,
@@ -3265,7 +3265,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "katia": {
-    "referenceHeight": 160,
+    "referenceHeight": 152.7,
     "animations": {
       "idle": {
         "fps": 3,
@@ -3549,7 +3549,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "paty": {
-    "referenceHeight": 160,
+    "referenceHeight": 155.2,
     "animations": {
       "idle": {
         "fps": 3,
@@ -3698,7 +3698,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "carlos": {
-    "referenceHeight": 160,
+    "referenceHeight": 187.8,
     "animations": {
       "idle": {
         "fps": 3,
@@ -3865,7 +3865,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "bento": {
-    "referenceHeight": 160,
+    "referenceHeight": 156.9,
     "animations": {
       "idle": {
         "fps": 3,
@@ -4116,7 +4116,7 @@ window.EaiCharacterAtlases = {
     }
   },
   "juju": {
-    "referenceHeight": 160,
+    "referenceHeight": 166.4,
     "animations": {
       "idle": {
         "fps": 3,
