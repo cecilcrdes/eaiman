@@ -3,7 +3,7 @@
 (function(root){
   'use strict';
   const CHARS_PER_SECOND=42,AUTO_ADVANCE=5; // sem toque, a fala segue sozinha 5 s depois de completa
-  const NAMES={diretora:'Diretora',professora:'Professora',professor:'Professor',bento:'Prof. Bento',luketa:'Luketa',tuca:'Tuca',narrador:''};
+  const NAMES={diretora:'Diretora Kátia',professora:'Prof.ª Paty',professor:'Prof. Carlos',bento:'Prof. Bento',luketa:'Luketa',tuca:'Tuca',narrador:''};
   const TAG={diretora:'#5a78c0',professora:'#5c9a6e',professor:'#b0905a',bento:'#e8803a',luketa:'#e8bb40',tuca:'#aa4d33',narrador:'#3b5149'};
   const TEAMS={rua:['TURMA DA RUA DE BAIXO','#c8504a'],valeskas:['AS VALESKAS','#df7297'],craques:['OS CRAQUES','#5d9cba'],topo:['EQUIPE DO TOPO','#a38abe'],canarios:['OS CANÁRIOS','#e8bb40']};
 
@@ -27,6 +27,16 @@
     ]
   };
   const CAST=[['diretora',150],['professora',205],['professor',255],['bento',305]];
+  // Sprites dos professores (folhas em assets/personagens); sem elas, a arte desenhada em código.
+  const SPRITE={diretora:'katia',professora:'paty',professor:'carlos',bento:'bento'};
+  const hasSprite=who=>!!root.EaiAssets?.images['character:'+(SPRITE[who]||who)]&&!!root.EaiCharacterAtlases?.[SPRITE[who]||who];
+  function castPose(who,line,talking){
+    if(!talking)return 'idle';
+    if(who==='bento')return line.finale?'shout':'talk';
+    if(who==='diretora')return line.cheer?'announce':line.team?'read':'talk';
+    if(who==='professor')return line.team?'whistle':'talk';
+    return line.team?'point':'talk';
+  }
 
   function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
   function T(g,s,x,y,size,color,align='left'){g.fillStyle=color;g.font=`bold ${size}px monospace`;g.textAlign=align;g.fillText(s,Math.round(x),Math.round(y));}
@@ -38,7 +48,8 @@
     R(g,x-2,y-2,size+4,size+4,'#1c1820');R(g,x,y,size,size,'#3d3446');
     g.save();g.beginPath();g.rect(x,y,size,size);g.clip();
     const img=image(who);
-    if(img){g.imageSmoothingEnabled=false;g.drawImage(img,0,0,img.width,img.height*.42,x+2,y+2,size-4,size-4);}
+    if(SPRITE[who]&&hasSprite(who))root.EaiArt?.sprite(g,x+size/2-7*2.4,y+size*.2,{id:SPRITE[who]},0,1,'idle',2.4);
+    else if(img){g.imageSmoothingEnabled=false;g.drawImage(img,0,0,img.width,img.height*.42,x+2,y+2,size-4,size-4);}
     else if(who==='luketa'||who==='tuca'){const idx=who==='luketa'?0:1;root.EaiArt?.sprite(g,x+size/2-7*2.4,y+size*.18,idx,t,1,'idle',2.4);}
     g.restore();
   }
@@ -75,6 +86,7 @@
       for(const [who,x] of CAST){
         const talking=line.who===who&&this.index<this.lines.length,bob=talking?Math.round(Math.abs(Math.sin(t*8))*1.5):0;
         if(talking){g.fillStyle='#fff4c822';g.beginPath();g.ellipse(x+12,178,20,5,0,0,Math.PI*2);g.fill();}
+        if(hasSprite(who)){root.EaiArt?.sprite(g,x+5,135,{id:SPRITE[who]},talking?t:t*.5,who==='bento'||who==='professor'?-1:1,castPose(who,line,talking),1.6);continue;}
         const img=image(who);if(img)g.drawImage(img,x,132-bob,24,48);else{R(g,x+6,132-bob,12,48,TAG[who]);}
         if(who==='diretora')R(g,x+21,146-bob,2,10,'#2a2a30');
       }

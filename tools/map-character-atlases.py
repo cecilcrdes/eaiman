@@ -5,19 +5,11 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    'tuca': 'Folha de sprites tuca.png',
     'teca': 'Sprite teca fase1.png',
     'lea': 'Sprite Sheet da lea.png',
 }
 # Cada retângulo isola um quadro; as folhas não usam uma grade regular.
 REGIONS = {
-    'tuca': {
-        'idle': [(37,44,83,165),(124,44,81,165),(211,44,83,165)],
-        'run': [(484,44,82,165),(567,44,85,165),(653,44,85,165),(738,44,83,165),(821,44,92,165),(912,44,87,165),(1000,44,88,165)],
-        'shoot': [(343,415,122,155),(464,415,114,155),(576,415,114,155)],
-        'sling': [(816,415,92,155),(924,415,105,155),(1042,415,110,155),(1164,415,127,155)],
-        'slide': [(990,604,167,139),(1157,604,153,139)],
-    },
     'teca': {
         'idle': [(45,43,150,293)],  # as outras linhas da folha têm escala diferente
         'run': [(45,43,150,293),(45,348,150,293),(1065,633,157,293),(45,633,150,293)],
@@ -37,7 +29,6 @@ REGIONS = {
 # Contornos evitam que braços e pés dos quadros vizinhos apareçam no arremesso.
 SHOOT_EDGES = {
     'luketa': [(5,0,135,104),(0,24,114,85),(0,22,124,91)],
-    'tuca': [(0,0,122,99),(0,18,109,88),(0,21,114,85)],
     'lea': [(0,17,102,94),(-17,25,99,85),(-13,25,120,91)],
 }
 
@@ -114,15 +105,31 @@ NEW_SHEETS = {
         'extra':{
             'badogue':('luketabadogue.png',{'shoot':[5,7,12,13],'sling':[4,8,12,13],'aim':[8,9,10,11],'runshoot':[18,19,20,21]}),
             'danca':('luketa-dança.png',{'dance':[2,3,4,5,8,9,10,11,15,16,17,18],'win':[19,21,23,7],'lose':[1,0]})}},
+    'tuca': {'file':'tuca1.png','poses':{
+        'idle':[2,3,4],'guard':[0,1],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
+        'jump':[19],'slide':[21,21],'punch':[22,23]},
+        'extra':{'peao':('tucapeao.png',{'shoot':[5,6,7,8,9],'sling':[16,17],'spin':[13,14,15],'wind':[0,1,2]})}},
     'jana': {'file':'jana.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},
-        'extra':{'ataque':('janaataque.png',{'shoot':[7,8,9,10],'sling':[19,20,21],'pickup':[1,2,3,4]})}},
+        'extra':{'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
+                 'mola':('jana-molamaluca.png',{'shoot':[12,13,22],'sling':[14,15],'hang':[7],'spring':[2,3]})}},
     'michelly': {'file':'michelly.png','poses':{
         'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
         'extra':{'danca':('michelly -dança.png',{
             'dance':[1,2,3,8,9,10,11,12,13,14,15,24,25],'left':[16,17],'right':[9,10],'up':[20,21,22],'down':[12,13,14],
             'win':[26,27,28,31],'lose':[29,30]})}},
+    # Professores da cutscene de abertura (não jogáveis).
+    'katia': {'file':'diretora katia1.png','poses':{
+        'idle':[0,1],'walk':[6,7,8,9,10,11],'cheer':[19,20]},
+        'extra':{'mic':('diretora katia.png',{'talk':[0,1,2,6,7],'announce':[20,21]}),
+                 'papel':('diretora katiafalando.png',{'read':[21,22,23]})}},
+    'paty': {'file':'profpaty.png','poses':{
+        'idle':[0,1,2],'talk':[2,23,0,5],'cheer':[19,20],'point':[22]}},
+    'carlos': {'file':'profcarlos.png','poses':{
+        'idle':[0,1,2,3],'talk':[6,7,10,11],'whistle':[12,13,14,15]}},
+    'bento': {'file':'bentofalando.png','poses':{
+        'idle':[0,1,2],'talk':[2,3,4,5,6,7,8,9,10,11],'shout':[18,19,20,21,22,23]}},
     'juju': {'file':'juju.png','poses':{
         'idle':[0,1,2],'mic':[3,4,5],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'jump':[19],'cheer':[20,21,22]},
         'extra':{'ataques':('juju-ataques.png',{
@@ -151,8 +158,8 @@ def new_layout(spec):
         boxes=frames_by_order(image)
         for pose,indexes in poses.items():
             frames=[frame(image,boxes[i]) for i in indexes]
-            fps={'idle':3,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
-            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup'],'frames':frames}
+            fps={'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
+            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim
     return {'referenceHeight':160,'animations':animations}

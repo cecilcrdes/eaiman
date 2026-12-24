@@ -6,12 +6,17 @@ window.EaiAssetConfig = {
   resolution: 2,
   characters: {
     luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
-    tuca: {src:'../personagens/Folha de sprites tuca.png',atlas:'tuca'},
-    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png'}},
+    tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{peao:'../personagens/tucapeao.png'}},
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
     lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.
     michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}},
+    // Professores da abertura (cutscene).
+    katia: {src:'../personagens/diretora katia1.png',atlas:'katia',sheets:{mic:'../personagens/diretora katia.png',papel:'../personagens/diretora katiafalando.png'}},
+    paty: {src:'../personagens/profpaty.png',atlas:'paty'},
+    carlos: {src:'../personagens/profcarlos.png',atlas:'carlos'},
+    bento: {src:'../personagens/bentofalando.png',atlas:'bento'},
     // Juju também não é jogável: chefe da batalha no teatro.
     juju: {src:'../personagens/juju.png',atlas:'juju',sheets:{ataques:'../personagens/juju-ataques.png'}}
   },
@@ -31,6 +36,10 @@ window.EaiAssetConfig = {
     rooftop: {sky:'cenarios/rooftop-ceu.png',street:'cenarios/rooftop-rua.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
+};
+// Itens especiais de ataque (recortados de assets/personagens/armas1.png por tools/cut-weapon-icons.py)
+window.EaiAssetConfig.weapons = {
+  badogue:'interface/arma-badogue.png', peao:'interface/arma-peao.png', mola:'interface/arma-mola.png', ioio:'interface/arma-ioio.png'
 };
 // Cutscenes (gerado por tools/draw-cutscene-art.py; pode ser retocado no LibreSprite)
 window.EaiAssetConfig.cutscenes = {
