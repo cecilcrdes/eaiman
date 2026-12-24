@@ -1,11 +1,25 @@
 (function(root){
   'use strict';
   const CHARACTERS = [
-    {id:'luketa',name:'Luketa',tag:'O CORAÇÃO DA EQUIPE',description:'Equilibrado. Deslize mais longe.',speed:136,jump:355,skin:'#8b4e32',hair:'#282326',pants:'#5d9ca9',shoes:'#dbe3d1',unlock:0},
-    {id:'tuca',name:'Tuca',tag:'NINGUÉM SEGURA',description:'Mais velocidade no corre.',speed:161,jump:355,skin:'#c58750',hair:'#aa4d33',pants:'#606f83',shoes:'#443c32',unlock:1},
-    {id:'jana',name:'Jana',tag:'SEMPRE UM PASSO À FRENTE',description:'Pulo duplo para explorar.',speed:136,jump:345,skin:'#99563b',hair:'#38282a',pants:'#6b8d9a',shoes:'#ac5138',unlock:2},
-    {id:'lea',name:'Lea',tag:'LÁ NO ALTO',description:'Saltos mais altos nas lajes.',speed:140,jump:400,skin:'#865039',hair:'#30282c',pants:'#788caa',shoes:'#e8864c',unlock:3}
+    {id:'luketa',name:'Luketa',tag:'O CORAÇÃO DA EQUIPE',description:'Badogue: acerta de longe. Desliza mais longe.',weapon:'badogue',speed:136,jump:355,skin:'#8b4e32',hair:'#282326',pants:'#5d9ca9',shoes:'#dbe3d1',unlock:0},
+    {id:'tuca',name:'Tuca',tag:'NINGUÉM SEGURA',description:'Pião: ataque de perto, o mais forte. Corre mais.',weapon:'peao',speed:161,jump:355,skin:'#c58750',hair:'#aa4d33',pants:'#606f83',shoes:'#443c32',unlock:1},
+    {id:'jana',name:'Jana',tag:'SEMPRE UM PASSO À FRENTE',description:'Mola maluca: distância média e se pendura nos ganchos. Pulo duplo.',weapon:'mola',speed:136,jump:345,skin:'#99563b',hair:'#38282a',pants:'#6b8d9a',shoes:'#ac5138',unlock:2},
+    {id:'lea',name:'Lea',tag:'LÁ NO ALTO',description:'Ioiô: vai e volta a meia distância e se balança nos ganchos. Salta mais alto.',weapon:'ioio',speed:140,jump:400,skin:'#865039',hair:'#30282c',pants:'#788caa',shoes:'#e8864c',unlock:3}
   ];
+  // Item especial de ataque de cada Canário (GDD, dez/2026).
+  // range = distância aproximada em px; damage soma o bônus de 'power' da oficina.
+  const WEAPONS = {
+    badogue:{name:'Badogue',speed:360,life:1.9,w:5,h:5,damage:1,cooldown:.34,aim:true},
+    peao:{name:'Pião',speed:210,life:.24,w:13,h:13,damage:3,cooldown:.44,pierce:true},
+    mola:{name:'Mola maluca',speed:320,life:.48,w:10,h:8,damage:1,cooldown:.36,aim:true,retract:true},
+    ioio:{name:'Ioiô',speed:290,life:.8,w:8,h:8,damage:1,cooldown:.42,aim:true,returns:.38}
+  };
+  function playerShot(character,upgrades,x,y,dx,dy){
+    const id=character.weapon||'badogue',wpn=WEAPONS[id],power=upgrades.power||0;
+    // Luketa sem o badogue (antes da laje do Mercado) arremessa pão, como antes.
+    if(id==='badogue'&&!upgrades.badogue)return {shot:{x:x+dx*10,y:y+dy*10,w:7,h:6,vx:dx*270,vy:0,life:1.15,enemy:false,damage:1+power,sling:false},cooldown:.36-power*.055};
+    return {shot:{x:x+dx*10-wpn.w/2,y:y+dy*10-wpn.h/2,w:wpn.w,h:wpn.h,vx:dx*wpn.speed,vy:dy*wpn.speed,life:wpn.life,maxLife:wpn.life,enemy:false,damage:wpn.damage+power*(id==='peao'?2:1),weapon:id,sling:id==='badogue',pierce:!!wpn.pierce,returns:wpn.returns,hitIds:[]},cooldown:wpn.cooldown-power*.04};
+  }
   const LEVELS = [
     {name:'O Mercado',area:'FEIRINHA DA COMUNIDADE',boss:'Seu Maneco',team:'Turma da Rua de Baixo',color:'#d66a48',sky:'#a8cbc0',light:'#f3d989',theme:'market',rescue:1,story:'Atravesse a longa rua da comunidade. Pegue o badoque na laje, explore o esgoto secreto, passe pelo Sacolão e vença Teca, Neymar e Seu Maneco para resgatar Tuca.'},
     {name:'Escola Pública',area:'TERRITÓRIO DAS VALESKAS',boss:'Juju',team:'As Valeskas',color:'#df7297',sky:'#e0bb9a',light:'#f5d78f',theme:'school',rescue:2,story:'Jana está na Escola Pública, território das Valeskas. Atravesse o corredor, o refeitório e a quadra recolhendo bandeiras, enfrente Michelly numa batalha de dança na sala de aula e Juju no teatro para libertá-la.'},
@@ -23,6 +37,7 @@
   const HALF=2400,LEVEL_WIDTH=HALF*2,FLAG_TOTAL=10;
   const BASE_GROUND=[[0,760],[824,1464],[1536,2400]];
   // Lajes do bloco original; as duas últimas são as lajes altas das bandeiras extras.
+  const HOOKS=[[792,92],[1500,92],[1140,48],[2150,84]],HOOK_CANS=[[1120,14],[1136,8],[1152,14],[2130,34],[2146,28],[2162,34]];
   const BASE_LEDGES=[[185,185,75],[340,174,130],[560,169,90],[720,177,120],[920,178,100],[1040,135,100],[1200,178,100],[1410,174,170],[1665,178,100],[1795,139,90],[1940,179,80],[600,125,60],[1110,95,60]];
   const BASE_FLAGS=[395,620,1120,1450,1830];
   const BASE_CANS=[120,210,245,355,390,580,620,700,850,945,980,1070,1105,1225,1260,1370,1440,1500,1600,1690,1730,1810,1850,1970,2040];
@@ -41,9 +56,13 @@
     const flagXs=[...BASE_FLAGS,...BASE_FLAGS.map(x=>mirror(x,12))].slice(0,index===1?FLAG_TOTAL-2:FLAG_TOTAL);
     flagXs.forEach(x=>items.push({type:'flag',x,y:(surface(x)?.y||224)-25,w:12,h:25,taken:false}));
     [660,1320,2000].flatMap(x=>[x,mirror(x,9)]).forEach(x=>items.push({type:'juice',x,y:207,w:9,h:16,taken:false}));
+    // Ganchos onde a Jana se pendura com a mola (e a Lea se balança com o ioiô): dois sobre os buracos e dois altos, com latinhas bônus por cima.
+    const hooks=[];
+    for(const [x,y] of HOOKS){hooks.push({x,y});hooks.push({x:mirror(x),y});}
+    for(const [x,y] of HOOK_CANS){items.push({type:'can',x,y,w:8,h:12,id:'hook-'+x,taken:false,bonus:true});items.push({type:'can',x:mirror(x,8),y,w:8,h:12,id:'hook-m'+x,taken:false,bonus:true});}
     const enemies=[530,930,1290,1610,1890,2900,3190,3510,3870,4270].map((x,i)=>({x,y:198,w:16,h:26,origin:x,dir:i%2?1:-1,hp:index>2?3:2,hit:0,shoot:2+(i%5)*.4,boss:false}));
     if(index!==1)enemies.push({x:LEVEL_WIDTH-220,y:180,w:27,h:44,origin:LEVEL_WIDTH-220,dir:-1,hp:8+index*2,maxHp:8+index*2,hit:0,shoot:1.5,boss:true});
-    return {index,width:LEVEL_WIDTH,platforms,items,enemies,flagTotal:FLAG_TOTAL,checkpointX:HALF-20,finishX:LEVEL_WIDTH-110,schoolDoorX:LEVEL_WIDTH-100};
+    return {index,width:LEVEL_WIDTH,platforms,items,enemies,hooks,flagTotal:FLAG_TOTAL,checkpointX:HALF-20,finishX:LEVEL_WIDTH-110,schoolDoorX:LEVEL_WIDTH-100};
   }
   class World{
     constructor(index,character,upgrades={}){
@@ -64,18 +83,31 @@
       p.inv=Math.max(0,p.inv-dt);p.shoot-=dt;p.slide-=dt;p.slideCooldown-=dt;
       const axis=(input.right?1:0)-(input.left?1:0);
       if(axis)p.dir=axis;
-      if(press('jump')&&(p.grounded||(c.id==='jana'&&p.jumps<2))){p.vy=-(c.jump+(this.upgrades.jump||0)*48);p.grounded=false;p.jumps++;this.event('jump');}
-      if(press('slide')&&p.grounded&&p.slideCooldown<=0){p.slide=c.id==='luketa'?.36:.25;p.slideCooldown=.8;this.event('slide');}
-      p.vx=p.slide>0?p.dir*265:axis*c.speed;
-      if(input.shoot&&p.shoot<=0){
-        const sling=!!this.upgrades.badogue,aim=sling&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
-        let dx=p.dir,dy=0;if(aim){dx=aim.x-x;dy=aim.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
-        p.shoot=(sling?0.34:0.36)-(this.upgrades.power||0)*.055;
-        this.shots.push({x:x+dx*10,y:y+dy*10,w:sling?5:7,h:sling?5:6,vx:dx*(sling?340:270),vy:dy*(sling?340:0),life:sling?2:1.15,enemy:false,damage:1+(this.upgrades.power||0),sling});this.event('shoot');
+      let hanging=false;
+      if(p.hang){
+        // Jana pendurada no gancho com a mola: fica parada até pular (impulso extra) ou abaixar (solta).
+        const hook=p.hang;p.x=hook.x-p.w/2;p.y=hook.y+6;p.vx=0;p.vy=0;p.grounded=false;
+        if(press('jump')){p.hang=null;p.hangCooldown=.3;p.vy=-(c.jump+(this.upgrades.jump||0)*48)*1.05;p.jumps=1;this.event('jump');}
+        else if(press('slide')){p.hang=null;p.hangCooldown=.4;}
+        else hanging=true;
+      }else{
+        if(press('jump')&&(p.grounded||(c.id==='jana'&&p.jumps<2))){p.vy=-(c.jump+(this.upgrades.jump||0)*48);p.grounded=false;p.jumps++;this.event('jump');}
+        if(press('slide')&&p.grounded&&p.slideCooldown<=0){p.slide=c.id==='luketa'?.36:.25;p.slideCooldown=.8;this.event('slide');}
       }
-      p.x=clamp(p.x+p.vx*dt,0,this.level.width-p.w);const oldBottom=p.y+p.h;
-      p.vy+=980*dt;p.y+=p.vy*dt;p.grounded=false;
-      for(const s of this.level.platforms){if(p.vy>=0&&oldBottom<=s.y+1&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=0;p.grounded=true;p.jumps=0;}}
+      p.vx=hanging?0:p.slide>0?p.dir*265:axis*c.speed;
+      if(input.shoot&&p.shoot<=0){
+        const wpn=WEAPONS[c.weapon||'badogue'],aim=wpn.aim&&(c.weapon!=='badogue'||this.upgrades.badogue)&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
+        let dx=p.dir,dy=0;if(aim){dx=aim.x-x;dy=aim.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
+        const made=playerShot(c,this.upgrades,x,y,dx,dy);p.shoot=made.cooldown;this.shots.push(made.shot);this.event('shoot',{weapon:made.shot.weapon||'pao'});
+      }
+      const oldBottom=p.y+p.h;
+      if(!hanging){
+        p.x=clamp(p.x+p.vx*dt,0,this.level.width-p.w);
+        p.vy+=980*dt;p.y+=p.vy*dt;p.grounded=false;
+        for(const s of this.level.platforms){if(p.vy>=0&&oldBottom<=s.y+1&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=0;p.grounded=true;p.jumps=0;}}
+      }
+      p.hangCooldown=Math.max(0,(p.hangCooldown||0)-dt);
+      if((c.id==='jana'||c.id==='lea')&&!hanging&&!p.grounded&&p.hangCooldown<=0)for(const hook of this.level.hooks||[]){if(Math.abs(p.x+p.w/2-hook.x)<14&&p.y>hook.y-6&&p.y<hook.y+20){p.hang=hook;p.jumps=0;this.event('hang');break;}}
       if(p.y>290){p.hp=0;this.status='dead';this.event('dead');}
       if(p.x>this.level.checkpointX&&!this.checkpoint){this.checkpoint=true;this.event('checkpoint');}
       if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
@@ -96,7 +128,12 @@
       }
       for(const shot of this.shots){shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;if(shot.enemy&&shot.vy!==0)shot.vy+=70*dt;shot.life-=dt;
         if(shot.enemy){if(overlap(shot,p)&&!(p.slide>0&&shot.y<p.y+17)){this.hit();shot.life=0;}}
-        else for(const e of this.level.enemies){if(e.hp>0&&overlap(shot,e)){this.strike(e,shot.damage);shot.life=0;break;}}
+        else{
+          // Ioiô volta para a mão; mola recolhe; pião atravessa e acerta cada inimigo uma vez.
+          if(shot.returns&&shot.maxLife-shot.life>shot.returns&&!shot.back){shot.back=true;shot.vx=-shot.vx;shot.vy=-shot.vy;}
+          if(shot.back&&overlap(shot,p))shot.life=0;
+          for(const e of this.level.enemies){if(e.hp>0&&overlap(shot,e)&&!shot.hitIds?.includes(e)){this.strike(e,shot.damage);if(shot.pierce||shot.returns)shot.hitIds.push(e);else{shot.life=0;break;}}}
+        }
       }
       this.shots=this.shots.filter(s=>s.life>0);
       for(const f of this.particles){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=220*dt;f.life-=dt;}this.particles=this.particles.filter(f=>f.life>0);
@@ -124,7 +161,7 @@
         if(press('jump')&&(p.grounded||p.jumps<1)){p.vy=-290;p.grounded=false;p.jumps++;}
         p.vy+=800*dt;p.y+=p.vy*dt;if(p.y>=190){p.y=190;p.vy=0;p.grounded=true;p.jumps=0;}
         if(press('slide'))p.slide=.36;else p.slide=Math.max(0,p.slide-dt);
-        if(input.shoot&&p.shoot<=0&&this.upgrades.badogue){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
+        if(input.shoot&&p.shoot<=0&&(this.character.weapon!=='badogue'||this.upgrades.badogue)){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
         for(const w of this.sonicWaves){w.x+=w.vx*dt;w.life-=dt;if(overlap(w,p)&&p.slide<=0&&p.inv<=0){this.hit();w.life=0;}}
         this.sonicWaves=this.sonicWaves.filter(w=>w.life>0);
       }
@@ -132,6 +169,6 @@
     }
     retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}Object.assign(p,{x:this.level.checkpointX+10,y:140,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
   }
-  const api={CHARACTERS,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
+  const api={CHARACTERS,WEAPONS,playerShot,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
   if(typeof module!=='undefined')module.exports=api;root.EaiEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

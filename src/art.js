@@ -76,6 +76,31 @@
     const dd=world.dance,key=dd&&!dd.complete?dd.keys[dd.index]:null,pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):key&&dd.timer>dd.noteTime-.9?key:'dance';
     sprite(g,231,167,{id:'michelly'},t,-1,pose,1.4);
   }
+  // Juju canta no palco: solta a onda sonora com o grito e, no fim, comemora ou se irrita.
+  function jujuSinger(g,world,t){
+    const dd=world.dance,fresh=(world.sonicWaves||[]).some(w=>w.x>400);
+    const pose=dd?.complete?(dd.hits/dd.keys.length>=.5?'lose':'win'):fresh?'shout':world.player?.shoot>0?'point':'dance';
+    sprite(g,262,145,{id:'juju'},t,-1,pose,1.4);
+  }
+  // Itens especiais: pião gira, mola estica a partir da mão da Jana, ioiô vai e volta preso no barbante.
+  function weaponShot(g,s,p,t){
+    const cx=s.x+s.w/2,cy=s.y+s.h/2,hand={x:p.x+p.w/2+p.dir*6,y:p.y+12};
+    if(s.weapon==='mola'||s.weapon==='ioio'){g.strokeStyle=s.weapon==='mola'?'#f6a6c8':'#efe6cc';g.lineWidth=1;g.beginPath();g.moveTo(hand.x,hand.y);g.lineTo(cx,cy);g.stroke();}
+    if(s.weapon==='mola'){spring(g,hand.x,hand.y,cx,cy,t);return;}
+    const size=s.weapon==='peao'?13:9;g.save();g.translate(cx,cy);g.rotate(s.weapon==='peao'?Math.sin(t*40)*.25:t*14);
+    if(!window.EaiAssets?.draw(g,'weapon:'+s.weapon,-size/2,-size/2,size,size)){rect(g,-size/2,-size/2,size,size,s.weapon==='peao'?'#b07a45':'#d8433e');}
+    g.restore();
+  }
+  function spring(g,x0,y0,x1,y1,t){
+    const colors=['#e94d64','#f39a3d','#f3d84a','#5fc46a','#4aa8e0','#9a6ae0'],n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/3));
+    for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k;rect(g,x-2,y-2,4,4,colors[i%colors.length]);}
+  }
+  // Gancho de varal: Jana se pendura com a mola e Lea se balança com o ioiô (brilha para elas).
+  function hook(g,h,t,active){
+    rect(g,h.x-10,h.y-14,20,2,'#5b5148');rect(g,h.x,h.y-12,1,8,'#8e8a80');
+    g.strokeStyle=active?'#ffe58a':'#c9c2ad';g.lineWidth=2;g.beginPath();g.arc(h.x,h.y,3.5,0,Math.PI*2);g.stroke();
+    if(active&&Math.floor(t*3)%2){g.strokeStyle='#ffe58a66';g.lineWidth=1;g.beginPath();g.arc(h.x,h.y,7,0,Math.PI*2);g.stroke();}
+  }
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
     const l=LEVELS[index],gx=EaiEngine.LEVEL_WIDTH-120-camera;if(gx< -80||gx>480)return;
@@ -114,7 +139,18 @@
   function schoolArena(g,world,t){
     const d=world.dance,transition=world.schoolStage==='transition',theater=world.schoolStage==='juju';
     rect(g,0,0,480,270,theater||transition?'#241f36':'#d8c49c');
-    if(theater||transition){
+    const theaterImg=window.EaiAssets?.images['scenery:schoolTheater'];
+    if((theater||transition)&&theaterImg){
+      // Teatro da escola: o palco fica atrás e à direita da Juju; o jogador fica no chão do salão, diante das cadeiras.
+      const h=340,w=theaterImg.naturalWidth*h/theaterImg.naturalHeight;g.drawImage(theaterImg,240-w/2,-40,w,h);
+      if(transition){g.fillStyle=`rgba(20,16,30,${Math.max(0,Math.min(1,(world.transitionTimer-1)/1.4))})`;g.fillRect(0,0,480,270);}
+      else{
+        if(window.EaiAssets?.images['character:juju'])jujuSinger(g,world,t);
+        else{const x=270,y=150;rect(g,x-10,y,20,11,'#81503e');rect(g,x-10,y+11,20,20,'#db6c98');rect(g,x-9,y+2,18,8,'#e0ae72');}
+        text(g,'JUJU',270,138,7,'#fff1bd','center');
+        for(const w of world.sonicWaves||[]){g.strokeStyle='#f7d5fa';g.lineWidth=3;g.beginPath();g.arc(w.x,w.y,9+Math.sin(t*12)*2,-1.1,1.1);g.stroke();g.beginPath();g.arc(w.x,w.y,15+Math.sin(t*12)*2,-1.1,1.1);g.stroke();}
+      }
+    }else if(theater||transition){
       rect(g,0,0,480,192,'#563248');for(let x=0;x<480;x+=18)rect(g,x,0,8,185,x%36?'#71384c':'#843d4c');rect(g,0,176,480,17,'#d5a75c');
       // Stage slides in from the right during the entrance beat.
       const slide=transition?Math.max(0,Math.min(1,(2.4-world.transitionTimer)/1.3)):1,off=(1-slide)*360;
@@ -159,12 +195,14 @@
       for(const item of world.level.items){if(item.taken)continue;const y=item.y+Math.sin(t*3+item.x)*2;if(window.EaiAssets?.draw(g,item.type==='flag'?LEVELS[index].theme+':flag':item.type,item.x,y,item.type==='flag'?16:item.w,item.type==='flag'?28:item.h))continue;if(item.type==='can'){rect(g,item.x,y,7,11,'#92ba8b');rect(g,item.x,y,7,2,'#f4e7be');rect(g,item.x+2,y+3,3,5,'#d7e2b0');rect(g,item.x,y+10,7,1,'#dae2ba');}else if(item.type==='flag'){rect(g,item.x,y,2,25,'#ebe1b2');rect(g,item.x+2,y+1,13,10,LEVELS[index].color);rect(g,item.x+4,y+3,4,4,'#f9dc7b');}else{rect(g,item.x+2,y,5,3,'#d8dcaf');rect(g,item.x,y+3,9,12,'#dba452');rect(g,item.x+2,y+5,5,5,'#f8d97b');}}
       if(world.checkpoint){const cx=world.level.checkpointX;rect(g,cx,199,2,25,'#e7dabc');rect(g,cx+2,199,13,9,'#b8d383');}
       for(const e of world.level.enemies)if(e.hp>0)enemy(g,e,index,t);
-      for(const s of world.shots){if(s.sling){rect(g,s.x,s.y,5,5,'#d3caac');rect(g,s.x+1,s.y,3,2,'#fff0c6');}else if(window.EaiAssets?.draw(g,s.enemy?'fruit':'bread',s.x,s.y,8,8))continue;else{rect(g,s.x,s.y,s.w,s.h,s.enemy?'#e68249':'#e8c586');rect(g,s.x+2,s.y+1,3,2,'#fff1bb');}}
-      const p=world.player;if(p.inv<=0||Math.floor(t*13)%2){sprite(g,p.x,p.y,world.character,p.slide>0?(world.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.36-(world.upgrades.power||0)*.055-p.shoot:t,p.dir,p.slide>0?'slide':p.shoot>.03?'shoot':!p.grounded?'jump':Math.abs(p.vx)>0?'run':'idle');if(world.upgrades.badogue&&p.shoot>.08)window.EaiAssets?.draw(g,'market:slingshot',p.x+(p.dir>0?9:-10),p.y+7,13,14);}
+      if(world.level.hooks)for(const h of world.level.hooks)if(h.x>cam-20&&h.x<cam+500)hook(g,h,t,world.character.id==='jana'||world.character.id==='lea');
+      if(world.player.hang){const p=world.player;if(world.character.id==='lea'){g.strokeStyle='#efe6cc';g.lineWidth=1;g.beginPath();g.moveTo(p.x+p.w/2,p.y+2);g.lineTo(p.hang.x,p.hang.y+3);g.stroke();}else spring(g,p.x+p.w/2,p.y+2,p.hang.x,p.hang.y+3,t);}
+      for(const s of world.shots){if(!s.enemy&&s.weapon&&s.weapon!=='badogue'){weaponShot(g,s,world.player,t);continue;}if(s.sling){rect(g,s.x,s.y,5,5,'#d3caac');rect(g,s.x+1,s.y,3,2,'#fff0c6');}else if(window.EaiAssets?.draw(g,s.enemy?'fruit':'bread',s.x,s.y,8,8))continue;else{rect(g,s.x,s.y,s.w,s.h,s.enemy?'#e68249':'#e8c586');rect(g,s.x+2,s.y+1,3,2,'#fff1bb');}}
+      const p=world.player;if(p.inv<=0||Math.floor(t*13)%2){sprite(g,p.x,p.y,world.character,p.slide>0?(world.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.36-(world.upgrades.power||0)*.055-p.shoot:t,p.dir,p.hang?'hang':p.slide>0?'slide':p.shoot>.03?'shoot':!p.grounded?'jump':Math.abs(p.vx)>0?'run':'idle');if(world.character.weapon==='badogue'&&world.upgrades.badogue&&p.shoot>.08&&!window.EaiAssets?.config.characters[world.character.id]?.sheets?.badogue)window.EaiAssets?.draw(g,'market:slingshot',p.x+(p.dir>0?9:-10),p.y+7,13,14);}
       for(const f of world.particles)rect(g,f.x,f.y,2,2,f.color);
     }else{sprite(g,cam+350,194,0,t,1,'idle',1);sprite(g,cam+398,194,1,t,-1,'idle',1);}
     g.restore();
-    if(world?.upgrades.badogue&&world.aim){const x=world.aim.x-world.camera,y=world.aim.y;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();}
+    if(world&&world.aim&&EaiEngine.WEAPONS[world.character.weapon||'badogue']?.aim&&(world.character.weapon!=='badogue'||world.upgrades.badogue)){const x=world.aim.x-world.camera,y=world.aim.y;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();}
     // Juca watches the market from the wall.
     if(index===0&&!window.EaiAssets?.draw(g,'cat',621-cam,148,24,24)){const x=625-cam;rect(g,x,156,14,8,'#e9ebd1');rect(g,x+10,150,7,9,'#e9ebd1');rect(g,x+10,148,2,4,'#e9ebd1');rect(g,x+15,148,2,4,'#e9ebd1');rect(g,x+15,153,1,1,'#557866');rect(g,x+2,162,2,6,'#e9ebd1');rect(g,x+10,162,2,6,'#e9ebd1');rect(g,x-4,153,3,8,'#e9ebd1');}
   }

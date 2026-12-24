@@ -49,11 +49,34 @@ test('falling ends the attempt, checkpoint recovery preserves collected flags',(
 test('upgrades add health and the four-stage campaign keeps its rescues',()=>{
   assert.equal(new World(0,0,{armor:1}).player.maxHp,8);assert.equal(LEVELS.length,4);assert.deepEqual(LEVELS.slice(0,3).map(l=>l.rescue),[1,2,3]);assert.ok(new World(3,0).level.enemies.at(-1).hp>new World(0,0).level.enemies.at(-1).hp);
 });
+test('each Canário has a special item: badogue far, pião close and strong, mola mid, ioiô comes back',()=>{
+  const {WEAPONS,playerShot}=require('../src/engine.js');
+  assert.deepEqual(CHARACTERS.map(c=>c.weapon),['badogue','peao','mola','ioio']);
+  const range=id=>WEAPONS[id].speed*(WEAPONS[id].returns||WEAPONS[id].life);
+  assert.ok(range('badogue')>range('mola')&&range('mola')>range('peao'));
+  const dmg=c=>playerShot(CHARACTERS[c],{badogue:true},0,0,1,0).shot.damage;
+  assert.ok(dmg(1)>dmg(0)&&dmg(1)>dmg(2),'pião hits hardest');
+  const w=new World(2,3,{});w.shots=[];const p=w.player;Object.assign(p,{x:200,y:197});w.level.enemies=[];
+  w.step(1/60,{shoot:true});const yo=w.shots[0];assert.equal(yo.weapon,'ioio');
+  let maxX=yo.x;for(let i=0;i<120&&w.shots.includes(yo);i++){w.step(1/60,{});maxX=Math.max(maxX,yo.x);}
+  assert.ok(!w.shots.includes(yo)&&maxX>260,'yo-yo goes out and comes back to the hand');
+});
+test('Jana hangs on hooks with the mola and jumps higher from them; others pass by',()=>{
+  for(const c of [2,0]){
+    const w=new World(2,c,{});const p=w.player;const hook=w.level.hooks.find(h=>h.y<60);
+    Object.assign(p,{x:hook.x-7,y:95-27,vy:0});let hung=false,minY=999;
+    for(let f=0;f<200;f++){w.step(1/60,{jump:(f>=5&&f<7)||(f>=60&&f<62)});if(p.hang)hung=true;minY=Math.min(minY,p.y);}
+    if(c===2){assert.ok(hung,'Jana grabs the hook');assert.ok(minY<10,'and jumps above it');}else assert.ok(!hung,'only Jana hangs');
+  }
+});
 test('boss and finish gate work with real movement after all flags',()=>{
   for(let c=0;c<4;c++){
     const w=new World(2,c);w.player.hp=w.player.maxHp=1000;w.flags=w.flagTotal;
     Object.assign(w.player,{x:w.level.finishX-340,y:197,vy:0});tick(w,20);
-    tick(w,1500,{shoot:true});assert.equal(w.bossDefeated,true,`${CHARACTERS[c].name} could not beat the boss`);
+    // Cada item tem um alcance: quem ataca de perto (pião) precisa chegar no chefe.
+    const {WEAPONS}=require('../src/engine.js'),wpn=WEAPONS[CHARACTERS[c].weapon],reach=wpn.speed*(wpn.returns||wpn.life)*.8;
+    for(let f=0;f<2400&&!w.bossDefeated;f++){const boss=w.level.enemies.find(e=>e.boss);const gap=boss.x-(w.player.x+w.player.w);w.step(1/60,{shoot:true,right:gap>reach,left:gap<-10});}
+    assert.equal(w.bossDefeated,true,`${CHARACTERS[c].name} could not beat the boss`);
     tick(w,400,{right:true,shoot:true});assert.equal(w.status,'won');
   }
 });

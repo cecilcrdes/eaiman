@@ -5,19 +5,10 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
-    'tuca': 'Folha de sprites tuca.png',
     'teca': 'Sprite teca fase1.png',
-    'lea': 'Sprite Sheet da lea.png',
 }
 # Cada retângulo isola um quadro; as folhas não usam uma grade regular.
 REGIONS = {
-    'tuca': {
-        'idle': [(37,44,83,165),(124,44,81,165),(211,44,83,165)],
-        'run': [(484,44,82,165),(567,44,85,165),(653,44,85,165),(738,44,83,165),(821,44,92,165),(912,44,87,165),(1000,44,88,165)],
-        'shoot': [(343,415,122,155),(464,415,114,155),(576,415,114,155)],
-        'sling': [(816,415,92,155),(924,415,105,155),(1042,415,110,155),(1164,415,127,155)],
-        'slide': [(990,604,167,139),(1157,604,153,139)],
-    },
     'teca': {
         'idle': [(45,43,150,293)],  # as outras linhas da folha têm escala diferente
         'run': [(45,43,150,293),(45,348,150,293),(1065,633,157,293),(45,633,150,293)],
@@ -25,20 +16,11 @@ REGIONS = {
         'sling': [(195,43,152,293),(350,43,156,293),(505,43,164,293),(790,43,165,293),(1090,43,180,293)],
         'slide': [(195,348,171,293),(365,348,170,293),(195,633,167,293)],
     },
-    'lea': {
-        'idle': [(29,36,91,174),(124,36,90,174),(218,36,90,174)],
-        'run': [(537,36,107,174),(645,36,98,174),(742,36,94,174),(836,36,98,174),(934,36,92,174),(1026,36,94,174)],
-        'shoot': [(357,405,117,171),(476,405,107,171),(583,405,120,171)],
-        'sling': [(789,405,116,171),(912,405,126,171),(1038,405,119,171),(1158,405,134,171)],
-        'slide': [(996,603,170,143),(1166,603,154,143)],
-    },
 }
 
 # Contornos evitam que braços e pés dos quadros vizinhos apareçam no arremesso.
 SHOOT_EDGES = {
     'luketa': [(5,0,135,104),(0,24,114,85),(0,22,124,91)],
-    'tuca': [(0,0,122,99),(0,18,109,88),(0,21,114,85)],
-    'lea': [(0,17,102,94),(-17,25,99,85),(-13,25,120,91)],
 }
 
 def frame(image, region, clip=None):
@@ -114,15 +96,41 @@ NEW_SHEETS = {
         'extra':{
             'badogue':('luketabadogue.png',{'shoot':[5,7,12,13],'sling':[4,8,12,13],'aim':[8,9,10,11],'runshoot':[18,19,20,21]}),
             'danca':('luketa-dança.png',{'dance':[2,3,4,5,8,9,10,11,15,16,17,18],'win':[19,21,23,7],'lose':[1,0]})}},
+    'tuca': {'file':'tuca1.png','poses':{
+        'idle':[2,3,4],'guard':[0,1],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
+        'jump':[19],'slide':[21,21],'punch':[22,23]},
+        'extra':{'peao':('tucapeao.png',{'shoot':[5,6,7,8,9],'sling':[16,17],'spin':[13,14,15],'wind':[0,1,2]})}},
     'jana': {'file':'jana.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},
-        'extra':{'ataque':('janaataque.png',{'shoot':[7,8,9,10],'sling':[19,20,21],'pickup':[1,2,3,4]})}},
+        'extra':{'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
+                 'mola':('jana-molamaluca.png',{'shoot':[12,13,22],'sling':[14,15],'hang':[7],'spring':[2,3]})}},
+    'lea': {'file':'lea1.png','poses':{
+        'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
+        'jump':[19],'slide':[21,21],'punch':[22,23]},
+        'extra':{'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,(13,1.12)],'spin':[4,5]}),
+                 'balanco':('lea-ioio-balanço.png',{'hang':[(13,1.08),(14,1.15),(15,1.15),(16,1.15),(15,1.15),(14,1.15)],'swing':[0,1,2]})}},
     'michelly': {'file':'michelly.png','poses':{
         'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
         'extra':{'danca':('michelly -dança.png',{
             'dance':[1,2,3,8,9,10,11,12,13,14,15,24,25],'left':[16,17],'right':[9,10],'up':[20,21,22],'down':[12,13,14],
             'win':[26,27,28,31],'lose':[29,30]})}},
+    # Professores da cutscene de abertura (não jogáveis).
+    'katia': {'adult':True,'file':'diretora katia1.png','poses':{
+        'idle':[0,1],'walk':[6,7,8,9,10,11],'cheer':[19,20]},
+        'extra':{'mic':('diretora katia.png',{'talk':[0,1,2,6,7],'announce':[20,21]}),
+                 'papel':('diretora katiafalando.png',{'read':[21,22,23]})}},
+    'paty': {'adult':True,'file':'profpaty.png','poses':{
+        'idle':[0,1,2],'talk':[2,23,0,5],'cheer':[19,20],'point':[22]}},
+    'carlos': {'adult':True,'file':'profcarlos.png','poses':{
+        'idle':[0,1,2,3],'talk':[6,7,10,11],'whistle':[12,13,14,15]}},
+    'bento': {'adult':True,'file':'bentofalando.png','poses':{
+        'idle':[0,1,2],'talk':[2,3,4,5,6,7,8,9,10,11],'shout':[18,19,20,21,22,23]}},
+    'juju': {'file':'juju.png','poses':{
+        'idle':[0,1,2],'mic':[3,4,5],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'jump':[19],'cheer':[20,21,22]},
+        'extra':{'ataques':('juju-ataques.png',{
+            'dance':[0,1,2,3,4,5,6,7,8,9,10,11],'shout':[12,13,15,16,17],'point':[14],
+            'win':[19,20,7,8],'lose':[21,22,23]})}},
 }
 
 def frames_by_order(image):
@@ -138,6 +146,8 @@ def frames_by_order(image):
     pad=2
     return [(max(0,x-pad),max(0,y-pad),w+2*pad,h+2*pad) for x,y,w,h in boxes]
 
+ADULT_SCALE=1.06
+
 def new_layout(spec):
     animations={}
     sheets=[(None,spec['file'],spec['poses'])]+[(k,f,p) for k,(f,p) in spec.get('extra',{}).items()]
@@ -145,12 +155,22 @@ def new_layout(spec):
         image=Image.open(ROOT/'assets/personagens'/filename)
         boxes=frames_by_order(image)
         for pose,indexes in poses.items():
-            frames=[frame(image,boxes[i]) for i in indexes]
-            fps={'idle':3,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
-            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup'],'frames':frames}
+            # Um quadro pode vir como (número, escala) quando a folha o desenhou menor que os outros.
+            frames=[]
+            for item in indexes:
+                i,s=item if isinstance(item,tuple) else (item,1)
+                f=frame(image,boxes[i])
+                if s!=1:f['scale']=s
+                frames.append(f)
+            fps={'hang':6,'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
+            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim
-    return {'referenceHeight':160,'animations':animations}
+    # Todos com a mesma altura na tela: a altura do quadro parado vira a referência
+    # (176 px na folha = altura do Luketa). Adultos ficam só um pouco mais altos.
+    heights=sorted(f['rect'][3] for f in animations['idle']['frames'])
+    reference=heights[len(heights)//2]*160/176/(ADULT_SCALE if spec.get('adult') else 1)
+    return {'referenceHeight':round(reference,1),'animations':animations}
 
 for character,spec in NEW_SHEETS.items():
     layouts[character]=new_layout(spec)

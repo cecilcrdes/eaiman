@@ -6,12 +6,19 @@ window.EaiAssetConfig = {
   resolution: 2,
   characters: {
     luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
-    tuca: {src:'../personagens/Folha de sprites tuca.png',atlas:'tuca'},
-    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png'}},
-    lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
+    tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{peao:'../personagens/tucapeao.png'}},
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
+    lea: {src:'../personagens/lea1.png',atlas:'lea',sheets:{ioio:'../personagens/lea-ioio.png',balanco:'../personagens/lea-ioio-balanço.png'}},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.
-    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}}
+    michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}},
+    // Professores da abertura (cutscene).
+    katia: {src:'../personagens/diretora katia1.png',atlas:'katia',sheets:{mic:'../personagens/diretora katia.png',papel:'../personagens/diretora katiafalando.png'}},
+    paty: {src:'../personagens/profpaty.png',atlas:'paty'},
+    carlos: {src:'../personagens/profcarlos.png',atlas:'carlos'},
+    bento: {src:'../personagens/bentofalando.png',atlas:'bento'},
+    // Juju também não é jogável: chefe da batalha no teatro.
+    juju: {src:'../personagens/juju.png',atlas:'juju',sheets:{ataques:'../personagens/juju-ataques.png'}}
   },
   ui: {
     logo:'interface/logo-principal.png',
@@ -29,6 +36,10 @@ window.EaiAssetConfig = {
     rooftop: {sky:'cenarios/rooftop-ceu.png',street:'cenarios/rooftop-rua.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
+};
+// Itens especiais de ataque (recortados de assets/personagens/armas1.png por tools/cut-weapon-icons.py)
+window.EaiAssetConfig.weapons = {
+  badogue:'interface/arma-badogue.png', peao:'interface/arma-peao.png', mola:'interface/arma-mola.png', ioio:'interface/arma-ioio.png'
 };
 // Cutscenes (gerado por tools/draw-cutscene-art.py; pode ser retocado no LibreSprite)
 window.EaiAssetConfig.cutscenes = {
@@ -48,6 +59,10 @@ window.EaiAssetConfig.scenery = {
   schoolInterior:'../cenarios/assets fase 2.png',
   // Fundo da batalha de dança da Michelly (quadra coberta da escola).
   schoolMichelly:'../cenarios/quadra escola.jpeg',
+  // Teatro da escola: batalha da Juju e cutscene de abertura.
+  schoolTheater:'../cenarios/teatro-escola.jpeg',
+  // Versão do teatro só para a cutscene de abertura.
+  schoolTheaterOpening:'../cenarios/teatro-escola2.jpeg',
   // Escola: refeitório e quadra em pixel art (tools/draw-school-art.py), 1600 px cada.
   schoolCafeteria:'cenarios/escola-refeitorio.png',
   schoolCourt:'cenarios/escola-quadra.png'
@@ -56,6 +71,8 @@ window.EaiAssetConfig.scenery = {
 window.EaiAssetConfig.market = {
   // Esgoto em pixel art gerado por tools/draw-sewer-art.py (sewer-bg.png antigo fica como reserva).
   'sewer-bg':'mercado/esgoto-fundo.png', 'sewer-ledge':'mercado/esgoto-laje.png', 'cart-bg':'mercado/cart-bg.png',
+  // Corredor do Sacolão na fuga de carrinho: uma tela (16:9) repetida ao longo da cena.
+  'cart-tile':'../cenarios/sacolao-obstaculos.jpeg',
   'mariana-bg':'mercado/mariana-bg.png', 'warehouse-bg':'mercado/warehouse-bg.png',
   'unloading-bg':'mercado/unloading-bg.png', 'garage-bg':'mercado/garage-bg.png',
   // Objetos recortados das folhas novas por tools/extract-objects.py (originais continuam em objetos/ e mercado/).
