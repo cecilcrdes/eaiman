@@ -87,7 +87,8 @@
     const cx=s.x+s.w/2,cy=s.y+s.h/2,hand={x:p.x+p.w/2+p.dir*6,y:p.y+12};
     if(s.weapon==='mola'||s.weapon==='ioio'){g.strokeStyle=s.weapon==='mola'?'#f6a6c8':'#efe6cc';g.lineWidth=1;g.beginPath();g.moveTo(hand.x,hand.y);g.lineTo(cx,cy);g.stroke();}
     if(s.weapon==='mola'){spring(g,hand.x,hand.y,cx,cy,t);return;}
-    const size=s.weapon==='peao'?13:9;g.save();g.translate(cx,cy);g.rotate(s.weapon==='peao'?Math.sin(t*40)*.25:t*14);
+    // Mesmo tamanho do item na mão do personagem (a área de acerto continua maior que o desenho).
+    const size=s.weapon==='peao'?6:6;g.save();g.translate(cx,cy);g.rotate(s.weapon==='peao'?Math.sin(t*40)*.25:t*14);
     if(!window.EaiAssets?.draw(g,'weapon:'+s.weapon,-size/2,-size/2,size,size)){rect(g,-size/2,-size/2,size,size,s.weapon==='peao'?'#b07a45':'#d8433e');}
     g.restore();
   }
