@@ -95,7 +95,7 @@
     const colors=['#e94d64','#f39a3d','#f3d84a','#5fc46a','#4aa8e0','#9a6ae0'],n=Math.max(4,Math.round(Math.hypot(x1-x0,y1-y0)/3));
     for(let i=0;i<=n;i++){const k=i/n,x=x0+(x1-x0)*k,y=y0+(y1-y0)*k;rect(g,x-2,y-2,4,4,colors[i%colors.length]);}
   }
-  // Gancho de varal: só a Jana usa (brilha quando ela é a escolhida).
+  // Gancho de varal: Jana se pendura com a mola e Lea se balança com o ioiô (brilha para elas).
   function hook(g,h,t,active){
     rect(g,h.x-10,h.y-14,20,2,'#5b5148');rect(g,h.x,h.y-12,1,8,'#8e8a80');
     g.strokeStyle=active?'#ffe58a':'#c9c2ad';g.lineWidth=2;g.beginPath();g.arc(h.x,h.y,3.5,0,Math.PI*2);g.stroke();
@@ -195,8 +195,8 @@
       for(const item of world.level.items){if(item.taken)continue;const y=item.y+Math.sin(t*3+item.x)*2;if(window.EaiAssets?.draw(g,item.type==='flag'?LEVELS[index].theme+':flag':item.type,item.x,y,item.type==='flag'?16:item.w,item.type==='flag'?28:item.h))continue;if(item.type==='can'){rect(g,item.x,y,7,11,'#92ba8b');rect(g,item.x,y,7,2,'#f4e7be');rect(g,item.x+2,y+3,3,5,'#d7e2b0');rect(g,item.x,y+10,7,1,'#dae2ba');}else if(item.type==='flag'){rect(g,item.x,y,2,25,'#ebe1b2');rect(g,item.x+2,y+1,13,10,LEVELS[index].color);rect(g,item.x+4,y+3,4,4,'#f9dc7b');}else{rect(g,item.x+2,y,5,3,'#d8dcaf');rect(g,item.x,y+3,9,12,'#dba452');rect(g,item.x+2,y+5,5,5,'#f8d97b');}}
       if(world.checkpoint){const cx=world.level.checkpointX;rect(g,cx,199,2,25,'#e7dabc');rect(g,cx+2,199,13,9,'#b8d383');}
       for(const e of world.level.enemies)if(e.hp>0)enemy(g,e,index,t);
-      if(world.level.hooks)for(const h of world.level.hooks)if(h.x>cam-20&&h.x<cam+500)hook(g,h,t,world.character.id==='jana');
-      if(world.player.hang){const p=world.player;spring(g,p.x+p.w/2,p.y+2,world.player.hang.x,world.player.hang.y+3,t);}
+      if(world.level.hooks)for(const h of world.level.hooks)if(h.x>cam-20&&h.x<cam+500)hook(g,h,t,world.character.id==='jana'||world.character.id==='lea');
+      if(world.player.hang){const p=world.player;if(world.character.id==='lea'){g.strokeStyle='#efe6cc';g.lineWidth=1;g.beginPath();g.moveTo(p.x+p.w/2,p.y+2);g.lineTo(p.hang.x,p.hang.y+3);g.stroke();}else spring(g,p.x+p.w/2,p.y+2,p.hang.x,p.hang.y+3,t);}
       for(const s of world.shots){if(!s.enemy&&s.weapon&&s.weapon!=='badogue'){weaponShot(g,s,world.player,t);continue;}if(s.sling){rect(g,s.x,s.y,5,5,'#d3caac');rect(g,s.x+1,s.y,3,2,'#fff0c6');}else if(window.EaiAssets?.draw(g,s.enemy?'fruit':'bread',s.x,s.y,8,8))continue;else{rect(g,s.x,s.y,s.w,s.h,s.enemy?'#e68249':'#e8c586');rect(g,s.x+2,s.y+1,3,2,'#fff1bb');}}
       const p=world.player;if(p.inv<=0||Math.floor(t*13)%2){sprite(g,p.x,p.y,world.character,p.slide>0?(world.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.36-(world.upgrades.power||0)*.055-p.shoot:t,p.dir,p.hang?'hang':p.slide>0?'slide':p.shoot>.03?'shoot':!p.grounded?'jump':Math.abs(p.vx)>0?'run':'idle');if(world.character.weapon==='badogue'&&world.upgrades.badogue&&p.shoot>.08&&!window.EaiAssets?.config.characters[world.character.id]?.sheets?.badogue)window.EaiAssets?.draw(g,'market:slingshot',p.x+(p.dir>0?9:-10),p.y+7,13,14);}
       for(const f of world.particles)rect(g,f.x,f.y,2,2,f.color);

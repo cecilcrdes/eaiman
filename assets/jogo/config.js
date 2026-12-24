@@ -8,7 +8,7 @@ window.EaiAssetConfig = {
     luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
     tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{peao:'../personagens/tucapeao.png'}},
     jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
-    lea: {src:'../personagens/Sprite Sheet da lea.png',atlas:'lea'},
+    lea: {src:'../personagens/lea1.png',atlas:'lea',sheets:{ioio:'../personagens/lea-ioio.png',balanco:'../personagens/lea-ioio-balanço.png'}},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.
     michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}},
@@ -61,6 +61,8 @@ window.EaiAssetConfig.scenery = {
   schoolMichelly:'../cenarios/quadra escola.jpeg',
   // Teatro da escola: batalha da Juju e cutscene de abertura.
   schoolTheater:'../cenarios/teatro-escola.jpeg',
+  // Versão do teatro só para a cutscene de abertura.
+  schoolTheaterOpening:'../cenarios/teatro-escola2.jpeg',
   // Escola: refeitório e quadra em pixel art (tools/draw-school-art.py), 1600 px cada.
   schoolCafeteria:'cenarios/escola-refeitorio.png',
   schoolCourt:'cenarios/escola-quadra.png'

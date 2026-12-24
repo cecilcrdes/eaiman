@@ -6,7 +6,6 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = {
     'teca': 'Sprite teca fase1.png',
-    'lea': 'Sprite Sheet da lea.png',
 }
 # Cada retângulo isola um quadro; as folhas não usam uma grade regular.
 REGIONS = {
@@ -17,19 +16,11 @@ REGIONS = {
         'sling': [(195,43,152,293),(350,43,156,293),(505,43,164,293),(790,43,165,293),(1090,43,180,293)],
         'slide': [(195,348,171,293),(365,348,170,293),(195,633,167,293)],
     },
-    'lea': {
-        'idle': [(29,36,91,174),(124,36,90,174),(218,36,90,174)],
-        'run': [(537,36,107,174),(645,36,98,174),(742,36,94,174),(836,36,98,174),(934,36,92,174),(1026,36,94,174)],
-        'shoot': [(357,405,117,171),(476,405,107,171),(583,405,120,171)],
-        'sling': [(789,405,116,171),(912,405,126,171),(1038,405,119,171),(1158,405,134,171)],
-        'slide': [(996,603,170,143),(1166,603,154,143)],
-    },
 }
 
 # Contornos evitam que braços e pés dos quadros vizinhos apareçam no arremesso.
 SHOOT_EDGES = {
     'luketa': [(5,0,135,104),(0,24,114,85),(0,22,124,91)],
-    'lea': [(0,17,102,94),(-17,25,99,85),(-13,25,120,91)],
 }
 
 def frame(image, region, clip=None):
@@ -93,8 +84,7 @@ for character, filename in SOURCES.items():
         animations[pose]={'fps':3 if pose=='idle' else 12,'loop':pose in ['idle','run'],'frames':frames}
     # A folha não possui salto livre isolado; usamos a pose de corrida com pernas recolhidas.
     animations['jump']={'fps':1,'loop':False,'frames':[animations['run']['frames'][0]]}
-    # Lea (folha antiga) tem o corpo menor no quadro: ajusta para ficar da altura dos outros.
-    layouts[character]={'referenceHeight':300 if character=='teca' else 151 if character=='lea' else 160,'animations':animations}
+    layouts[character]={'referenceHeight':300 if character=='teca' else 160,'animations':animations}
 
 # Folhas novas (dez/2026): quadros soltos, encontrados automaticamente pela transparência.
 # Os números são a ordem dos quadros na folha, linha por linha, da esquerda para a direita.
@@ -115,6 +105,11 @@ NEW_SHEETS = {
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},
         'extra':{'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
                  'mola':('jana-molamaluca.png',{'shoot':[12,13,22],'sling':[14,15],'hang':[7],'spring':[2,3]})}},
+    'lea': {'file':'lea1.png','poses':{
+        'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
+        'jump':[19],'slide':[21,21],'punch':[22,23]},
+        'extra':{'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,13],'spin':[4,5]}),
+                 'balanco':('lea-ioio-balanço.png',{'hang':[13,14,15,16,15,14],'swing':[0,1,2]})}},
     'michelly': {'file':'michelly.png','poses':{
         'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
         'extra':{'danca':('michelly -dança.png',{
@@ -161,7 +156,7 @@ def new_layout(spec):
         boxes=frames_by_order(image)
         for pose,indexes in poses.items():
             frames=[frame(image,boxes[i]) for i in indexes]
-            fps={'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
+            fps={'hang':6,'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
             anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim

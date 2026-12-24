@@ -4,7 +4,7 @@
     {id:'luketa',name:'Luketa',tag:'O CORAÇÃO DA EQUIPE',description:'Badogue: acerta de longe. Desliza mais longe.',weapon:'badogue',speed:136,jump:355,skin:'#8b4e32',hair:'#282326',pants:'#5d9ca9',shoes:'#dbe3d1',unlock:0},
     {id:'tuca',name:'Tuca',tag:'NINGUÉM SEGURA',description:'Pião: ataque de perto, o mais forte. Corre mais.',weapon:'peao',speed:161,jump:355,skin:'#c58750',hair:'#aa4d33',pants:'#606f83',shoes:'#443c32',unlock:1},
     {id:'jana',name:'Jana',tag:'SEMPRE UM PASSO À FRENTE',description:'Mola maluca: distância média e se pendura nos ganchos. Pulo duplo.',weapon:'mola',speed:136,jump:345,skin:'#99563b',hair:'#38282a',pants:'#6b8d9a',shoes:'#ac5138',unlock:2},
-    {id:'lea',name:'Lea',tag:'LÁ NO ALTO',description:'Ioiô: vai e volta a meia distância. Salta mais alto.',weapon:'ioio',speed:140,jump:400,skin:'#865039',hair:'#30282c',pants:'#788caa',shoes:'#e8864c',unlock:3}
+    {id:'lea',name:'Lea',tag:'LÁ NO ALTO',description:'Ioiô: vai e volta a meia distância e se balança nos ganchos. Salta mais alto.',weapon:'ioio',speed:140,jump:400,skin:'#865039',hair:'#30282c',pants:'#788caa',shoes:'#e8864c',unlock:3}
   ];
   // Item especial de ataque de cada Canário (GDD, dez/2026).
   // range = distância aproximada em px; damage soma o bônus de 'power' da oficina.
@@ -56,7 +56,7 @@
     const flagXs=[...BASE_FLAGS,...BASE_FLAGS.map(x=>mirror(x,12))].slice(0,index===1?FLAG_TOTAL-2:FLAG_TOTAL);
     flagXs.forEach(x=>items.push({type:'flag',x,y:(surface(x)?.y||224)-25,w:12,h:25,taken:false}));
     [660,1320,2000].flatMap(x=>[x,mirror(x,9)]).forEach(x=>items.push({type:'juice',x,y:207,w:9,h:16,taken:false}));
-    // Ganchos onde só a Jana se pendura com a mola: dois sobre os buracos e dois altos, com latinhas bônus por cima.
+    // Ganchos onde a Jana se pendura com a mola (e a Lea se balança com o ioiô): dois sobre os buracos e dois altos, com latinhas bônus por cima.
     const hooks=[];
     for(const [x,y] of HOOKS){hooks.push({x,y});hooks.push({x:mirror(x),y});}
     for(const [x,y] of HOOK_CANS){items.push({type:'can',x,y,w:8,h:12,id:'hook-'+x,taken:false,bonus:true});items.push({type:'can',x:mirror(x,8),y,w:8,h:12,id:'hook-m'+x,taken:false,bonus:true});}
@@ -107,7 +107,7 @@
         for(const s of this.level.platforms){if(p.vy>=0&&oldBottom<=s.y+1&&p.y+p.h>=s.y&&p.x+p.w>s.x&&p.x<s.x+s.w){p.y=s.y-p.h;p.vy=0;p.grounded=true;p.jumps=0;}}
       }
       p.hangCooldown=Math.max(0,(p.hangCooldown||0)-dt);
-      if(c.id==='jana'&&!hanging&&!p.grounded&&p.hangCooldown<=0)for(const hook of this.level.hooks||[]){if(Math.abs(p.x+p.w/2-hook.x)<14&&p.y>hook.y-6&&p.y<hook.y+20){p.hang=hook;p.jumps=0;this.event('hang');break;}}
+      if((c.id==='jana'||c.id==='lea')&&!hanging&&!p.grounded&&p.hangCooldown<=0)for(const hook of this.level.hooks||[]){if(Math.abs(p.x+p.w/2-hook.x)<14&&p.y>hook.y-6&&p.y<hook.y+20){p.hang=hook;p.jumps=0;this.event('hang');break;}}
       if(p.y>290){p.hp=0;this.status='dead';this.event('dead');}
       if(p.x>this.level.checkpointX&&!this.checkpoint){this.checkpoint=true;this.event('checkpoint');}
       if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
