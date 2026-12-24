@@ -7,7 +7,7 @@ window.EaiAssetConfig = {
   characters: {
     luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
     tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{peao:'../personagens/tucapeao.png'}},
-    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca2.png'}},
     lea: {src:'../personagens/lea1.png',atlas:'lea',sheets:{ioio:'../personagens/lea-ioio.png',balanco:'../personagens/lea-ioio-balanço.png'}},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.

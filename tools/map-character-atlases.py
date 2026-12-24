@@ -104,7 +104,7 @@ NEW_SHEETS = {
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},
         'extra':{'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
-                 'mola':('jana-molamaluca.png',{'shoot':[12,13,22],'sling':[14,15],'hang':[7],'spring':[2,3]})}},
+                 'mola':('jana-molamaluca2.png',{'shoot':[12,13,16],'sling':[1,2],'hang':[8],'spring':[4,22],'catch':[5,6]})}},
     'lea': {'file':'lea1.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'jump':[19],'slide':[21,21],'punch':[22,23]},
