@@ -108,8 +108,8 @@ NEW_SHEETS = {
     'lea': {'file':'lea1.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'jump':[19],'slide':[21,21],'punch':[22,23]},
-        'extra':{'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,13],'spin':[4,5]}),
-                 'balanco':('lea-ioio-balanço.png',{'hang':[13,14,15,16,15,14],'swing':[0,1,2]})}},
+        'extra':{'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,(13,1.12)],'spin':[4,5]}),
+                 'balanco':('lea-ioio-balanço.png',{'hang':[(13,1.08),(14,1.15),(15,1.15),(16,1.15),(15,1.15),(14,1.15)],'swing':[0,1,2]})}},
     'michelly': {'file':'michelly.png','poses':{
         'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
         'extra':{'danca':('michelly -dança.png',{
@@ -155,7 +155,13 @@ def new_layout(spec):
         image=Image.open(ROOT/'assets/personagens'/filename)
         boxes=frames_by_order(image)
         for pose,indexes in poses.items():
-            frames=[frame(image,boxes[i]) for i in indexes]
+            # Um quadro pode vir como (número, escala) quando a folha o desenhou menor que os outros.
+            frames=[]
+            for item in indexes:
+                i,s=item if isinstance(item,tuple) else (item,1)
+                f=frame(image,boxes[i])
+                if s!=1:f['scale']=s
+                frames.append(f)
             fps={'hang':6,'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
             anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
             if sheet: anim['sheet']=sheet

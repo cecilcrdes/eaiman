@@ -2462,7 +2462,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               82.0,
               168
-            ]
+            ],
+            "scale": 1.12
           }
         ],
         "sheet": "ioio"
@@ -2512,7 +2513,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               89.0,
               175
-            ]
+            ],
+            "scale": 1.08
           },
           {
             "rect": [
@@ -2524,7 +2526,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               85.0,
               185
-            ]
+            ],
+            "scale": 1.15
           },
           {
             "rect": [
@@ -2536,7 +2539,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               80.5,
               184
-            ]
+            ],
+            "scale": 1.15
           },
           {
             "rect": [
@@ -2548,7 +2552,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               97.0,
               180
-            ]
+            ],
+            "scale": 1.15
           },
           {
             "rect": [
@@ -2560,7 +2565,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               80.5,
               184
-            ]
+            ],
+            "scale": 1.15
           },
           {
             "rect": [
@@ -2572,7 +2578,8 @@ window.EaiCharacterAtlases = {
             "anchor": [
               85.0,
               185
-            ]
+            ],
+            "scale": 1.15
           }
         ],
         "sheet": "balanco"

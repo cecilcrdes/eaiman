@@ -27,7 +27,7 @@
     if(!sheetImg)animation=layout.animations.idle;
     const index=Math.max(0,Math.floor(time*animation.fps));
     const f=animation.frames[animation.loop?index%animation.frames.length:Math.min(index,animation.frames.length-1)];
-    const ratio=29/layout.referenceHeight;
+    const ratio=29/layout.referenceHeight*(f.scale||1);
     g.save();
     if(f.clip){
       g.beginPath();
