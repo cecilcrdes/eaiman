@@ -101,50 +101,9 @@ for y in range(30, 570):  # facho de luz pontilhado do alçapão até o chão
             r, g, b = px[x, y]
             px[x, y] = (min(255, r + fade), min(255, g + fade + 4), min(255, b + fade // 2))
 rect(82, 26, 125, 4, STONE[1])
-rect(96, 18, 4, 152, RUST[2])
-rect(134, 18, 4, 152, RUST[2])
-for y in range(28, 168, 12):
-    rect(96, y, 42, 3, RUST[1])
-    rect(96, y, 42, 1, RUST[0])
+# A escada vem da folha areaesgoto.png (tools/build-market-pack.py).
 
-# 5) Canos: vertical na parede esquerda, horizontal grande no meio, saída de água embaixo.
-rect(26, 50, 12, 512, PIPE[2])
-rect(28, 50, 4, 512, PIPE[1])
-for y in range(80, 560, 55):
-    rect(23, y, 18, 6, PIPE[3])
-    rect(23, y + 5, 18, 1, INK)
-rect(26, 548, 90, 12, PIPE[2])
-rect(26, 550, 90, 4, PIPE[1])
-rect(110, 544, 12, 20, PIPE[0])
-for y in range(300, 314):
-    rect(360, y, 120, 1, PIPE[0] if y in (300, 313) else PIPE[1] if y < 304 else PIPE[2])
-for x in range(368, 480, 28):
-    rect(x, 297, 4, 20, PIPE[3])
-    rect(x + 1, 299, 1, 1, INK)
-rect(352, 296, 10, 22, PIPE[0])
-for y in range(318, 568, 6):  # pingos do cano
-    if rng.random() < .55:
-        rect(356, y, 1, 3, WATER[3])
-
-# 6) Grades de ventilação e lâmpadas protegidas.
-for gx, gy in ((300, 60), (410, 150), (20, 420)):
-    rect(gx, gy, 40, 26, INK)
-    for k in range(4, 40, 6):
-        rect(gx + k, gy + 2, 2, 22, PIPE[1])
-    rect(gx, gy, 40, 2, PIPE[3])
-for lx, ly in ((240, 120), (440, 380), (60, 300)):
-    rect(lx - 4, ly - 6, 8, 3, PIPE[2])
-    rect(lx - 3, ly - 3, 6, 6, GLOW)
-    for k in range(-3, 4, 2):
-        rect(lx + k, ly - 3, 1, 6, PIPE[2])
-    for rad in range(10, 30, 4):  # brilho em pontilhado
-        for ang in range(0, 360, 12):
-            import math
-            x = int(lx + rad * math.cos(math.radians(ang)))
-            y = int(ly + rad * math.sin(math.radians(ang)))
-            if 0 <= x < W and 0 <= y < H and (x + y) % 3 == 0:
-                r, g, b = px[x, y]
-                px[x, y] = (min(255, r + 18), min(255, g + 16), min(255, b + 6))
+# 5-6) Canos, grades e lâmpadas vêm da folha areaesgoto.png (tools/build-market-pack.py).
 
 # 7) Grafite apagado da turma e placa da galeria (fonte pixel 3x5).
 FONT = {'E': '111100110100111', 'A': '010101111101101', 'I': '111010010010111', 'M': '101111111101101',

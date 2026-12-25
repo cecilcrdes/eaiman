@@ -25,7 +25,7 @@ ES = {'deck': (180, 45, 419, 142), 'plank': (24, 189, 142, 211), 'ladder': (337,
       'puddle1': (24, 591, 159, 640), 'drip1': (183, 589, 318, 648), 'barrel': (448, 586, 548, 674), 'box_float': (555, 595, 665, 674), 'crate_float': (337, 605, 443, 676),
       'rat': (945, 588, 1032, 642), 'debris': (1137, 591, 1219, 634), 'puddle2': (24, 667, 158, 720), 'drip2': (185, 658, 316, 724), 'bottle': (399, 671, 465, 725),
       'can_float': (503, 678, 573, 726), 'can_float2': (607, 677, 668, 724), 'crate': (773, 664, 844, 730), 'grate': (954, 659, 1026, 732), 'junk': (1043, 686, 1124, 729),
-      'bracket': (1045, 45, 1164, 129), 'bracket2': (1194, 45, 1313, 131)}
+      'bracket': (1045, 58, 1164, 129), 'bracket2': (1194, 58, 1313, 131)}
 LOT = {'door1': (24, 40, 154, 175), 'door2': (169, 40, 300, 175), 'door3': (315, 40, 445, 175), 'door4': (461, 40, 591, 175),
        'dock_open': (631, 23, 771, 175), 'dock_closed': (797, 23, 937, 175), 'caution': (720, 221, 824, 297), 'exclusive': (833, 221, 938, 297),
        'speed': (738, 309, 806, 378), 'no_parking': (833, 315, 938, 372), 'stripe': (379, 332, 674, 352), 'stripe_short': (34, 607, 154, 629),
@@ -37,8 +37,23 @@ LOT = {'door1': (24, 40, 154, 175), 'door2': (169, 40, 300, 175), 'door3': (315,
        'fire_sign': (926, 609, 957, 640)}
 
 
+def isolate(img):
+    """Fica só com a peça da caixa: apaga pedaços de peças vizinhas que entraram no recorte."""
+    import numpy as np
+    from scipy import ndimage
+    rgba = np.array(img)
+    solid = rgba[..., 3] > 40
+    labels, n = ndimage.label(ndimage.binary_dilation(solid, iterations=2))
+    if n <= 1:
+        return img
+    sizes = ndimage.sum(solid, labels, range(1, n + 1))
+    keep = np.isin(labels, [i + 1 for i, s in enumerate(sizes) if s >= sizes.max() * .2])
+    rgba[..., 3] = np.where(keep, rgba[..., 3], 0)
+    return Image.fromarray(rgba)
+
+
 def cut(sheet, box, w=None, h=None, flip=False):
-    img = sheet.crop(box)
+    img = isolate(sheet.crop(box))
     if w and not h:
         h = img.height * w / img.width
     if h and not w:
@@ -89,7 +104,10 @@ def build_sewer():
     for i in range(10):
         x, y = (250 if i % 2 else 80), 525 - i * 45
         put(base, cut(sewer, ES['drip1' if i % 3 else 'drip2'], w=46), x + 40, y + 9)
-        put(base, cut(sewer, ES['bracket' if i % 2 else 'bracket2'], w=34), x + 4, y + 1)
+        if i == 0:
+            continue  # a laje mais baixa fica em cima da placa GALERIA DA POCINHA
+        put(base, cut(sewer, ES['bracket' if i % 2 else 'bracket2'], w=30), x + 2, y + 9)
+        put(base, cut(sewer, ES['bracket' if i % 2 else 'bracket2'], w=30, flip=True), x + 98, y + 9)
     base.convert('RGB').save(OUT / 'esgoto-fundo.png')
     # Laje: tábua de madeira (32 x 10 px do jogo), repetida pelo jogo.
     cut(sewer, ES['plank'], w=32, h=10).save(OUT / 'esgoto-laje.png')
