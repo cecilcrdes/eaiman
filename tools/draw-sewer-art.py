@@ -183,7 +183,8 @@ for x in range(0, W, 2):  # espuma na borda
         rect(x, 584, 2, 1, WATER[3])
 
 big = img.resize((W * 2, H * 2), Image.NEAREST)
-big.save(OUT / 'esgoto-fundo.png', optimize=True)
+# Base sem as peças da folha areaesgoto.png; tools/build-market-pack.py monta esgoto-fundo.png por cima.
+big.save(OUT / 'esgoto-base.png', optimize=True)
 
 # Laje do esgoto: passarela de grade metálica com vigas enferrujadas (bloco de 32x10, repetido).
 tile = Image.new('RGBA', (32, 10), (0, 0, 0, 0))
@@ -196,5 +197,5 @@ t.rectangle([0, 7, 31, 7], fill=INK)
 t.rectangle([3, 8, 5, 9], fill=RUST[2])
 t.rectangle([26, 8, 28, 9], fill=RUST[2])
 t.point([(2, 1), (16, 1), (30, 1)], fill=LIGHT)
-tile.resize((64, 20), Image.NEAREST).save(OUT / 'esgoto-laje.png', optimize=True)
-print('Gerado', (OUT / 'esgoto-fundo.png').relative_to(ROOT), big.size, 'e esgoto-laje.png')
+tile.resize((64, 20), Image.NEAREST).save(OUT / 'esgoto-laje-desenhada.png', optimize=True)
+print('Gerado', (OUT / 'esgoto-base.png').relative_to(ROOT), big.size, 'e esgoto-laje-desenhada.png')
