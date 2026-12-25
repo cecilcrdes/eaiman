@@ -202,7 +202,7 @@
       for(const f of world.particles)rect(g,f.x,f.y,2,2,f.color);
     }else{sprite(g,cam+350,194,0,t,1,'idle',1);sprite(g,cam+398,194,1,t,-1,'idle',1);}
     g.restore();
-    if(world&&world.aim&&EaiEngine.WEAPONS[world.character.weapon||'badogue']?.aim&&(world.character.weapon!=='badogue'||world.upgrades.badogue)){const x=world.aim.x-world.camera,y=world.aim.y;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();}
+    if(world&&world.aim&&EaiEngine.WEAPONS[world.character.weapon||'badogue']?.aim&&world.upgrades.badogue){const x=world.aim.x-world.camera,y=world.aim.y;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();}
     // Juca watches the market from the wall.
     if(index===0&&!window.EaiAssets?.draw(g,'cat',621-cam,148,24,24)){const x=625-cam;rect(g,x,156,14,8,'#e9ebd1');rect(g,x+10,150,7,9,'#e9ebd1');rect(g,x+10,148,2,4,'#e9ebd1');rect(g,x+15,148,2,4,'#e9ebd1');rect(g,x+15,153,1,1,'#557866');rect(g,x+2,162,2,6,'#e9ebd1');rect(g,x+10,162,2,6,'#e9ebd1');rect(g,x-4,153,3,8,'#e9ebd1');}
   }
