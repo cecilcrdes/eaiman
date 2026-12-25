@@ -74,7 +74,7 @@
   class MarketWorld extends World{
     constructor(character=0,upgrades={},checkpoint=null,random=Math.random){
       super(0,character,upgrades);this.market=true;this.random=random;this.collected=new Set();this.achievements=new Set(upgrades.achievements||[]);
-      this.slingshot=!!upgrades.badogue;this.flagTotal=FLAG_TOTAL;this.redFlag=false;this.sceneCache={};this.scene='street';this.cameraY=0;this.stageTime=0;this.lastHint=-10;this.aim=null;
+      this.slingshot=this.itemFound;this.flagTotal=FLAG_TOTAL;this.redFlag=false;this.sceneCache={};this.scene='street';this.cameraY=0;this.stageTime=0;this.lastHint=-10;this.aim=null;
       this.checkpointData=null;this.checkpoint=false;this.enter('street');this.setCheckpoint(false);
       const saved=cleanCheckpoint(checkpoint);if(saved){this.restore(saved);this.checkpointData=this.snapshot();this.checkpoint=true;}
     }
@@ -225,7 +225,7 @@
       for(const it of this.level.items){if(it.taken)continue;const range=it.type==='can'&&this.upgrades.magnet?32:4;
         if(!overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},it))continue;
         it.taken=true;this.collected.add(it.id);
-        if(it.type==='slingshot'){this.slingshot=true;const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
+        if(it.type==='slingshot'){this.slingshot=true;this.itemFound=true;this.event('item',{weapon:this.character.weapon,character:this.character.id});const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
         if(it.type==='flag'){this.flags=flagIds.filter(id=>this.collected.has(id)).length;this.event('flag');if(this.flags===FLAG_TOTAL)this.award('flags');}
         if(it.type==='can'){this.cans++;this.event('can');}
         if(it.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}

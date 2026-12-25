@@ -17,7 +17,7 @@
   function playerShot(character,upgrades,x,y,dx,dy){
     const id=character.weapon||'badogue',wpn=WEAPONS[id],power=upgrades.power||0;
     // Antes de achar o item especial (laje do Mercado), todo mundo arremessa sonhos.
-    // upgrades.badogue = itens especiais liberados (fica true ao terminar o Mercado).
+    // Sem o item especial (achado na própria fase, ou já achado antes por esse personagem), arremessa sonhos.
     if(!upgrades.badogue)return {shot:{x:x+dx*10,y:y+dy*10,w:7,h:6,vx:dx*270,vy:0,life:1.15,enemy:false,damage:1+power,sling:false},cooldown:.36-power*.055};
     return {shot:{x:x+dx*10-wpn.w/2,y:y+dy*10-wpn.h/2,w:wpn.w,h:wpn.h,vx:dx*wpn.speed,vy:dy*wpn.speed,life:wpn.life,maxLife:wpn.life,enemy:false,damage:wpn.damage+power*(id==='peao'?2:1),weapon:id,sling:id==='badogue',pierce:!!wpn.pierce,returns:wpn.returns,hitIds:[]},cooldown:wpn.cooldown-power*.04};
   }
@@ -32,7 +32,7 @@
   function cleanSave(raw){
     const n=(v,max)=>Number.isFinite(v)?clamp(Math.floor(v),0,max):0;
     const completed=n(raw?.completed,LEVELS.length),oldBest=raw?.best||[],bestOrder=raw?.campaignVersion===2?[0,1,2,3]:[0,3,2,4];
-    return {campaignVersion:2,completed,selected:n(raw?.selected,3),cans:n(raw?.cans,99999),power:n(raw?.power,2),armor:n(raw?.armor,1),magnet:n(raw?.magnet,1),jump:n(raw?.jump,2),badogue:raw?.badogue===true||completed>0,seenOpening:raw?.seenOpening===true,best:Array.from({length:LEVELS.length},(_,i)=>n(oldBest[bestOrder[i]],999999)),achievements:Array.isArray(raw?.achievements)?[...new Set(raw.achievements.filter(a=>['sewer','flags','mariana','neymar','maneco','michelly','juju'].includes(a)))]:[],marketCheckpoint:root.EaiMarket?.cleanCheckpoint(raw?.marketCheckpoint)||null,schoolCheckpoint:['yard','classroom','theater'].includes(raw?.schoolCheckpoint)?raw.schoolCheckpoint:null};
+    return {campaignVersion:2,completed,selected:n(raw?.selected,3),cans:n(raw?.cans,99999),power:n(raw?.power,2),armor:n(raw?.armor,1),magnet:n(raw?.magnet,1),jump:n(raw?.jump,2),items:Array.isArray(raw?.items)?[...new Set(raw.items.filter(id=>CHARACTERS.some(c=>c.id===id)))]:(raw?.badogue===true?['luketa']:[]),badogue:raw?.badogue===true||completed>0,seenOpening:raw?.seenOpening===true,best:Array.from({length:LEVELS.length},(_,i)=>n(oldBest[bestOrder[i]],999999)),achievements:Array.isArray(raw?.achievements)?[...new Set(raw.achievements.filter(a=>['sewer','flags','mariana','neymar','maneco','michelly','juju'].includes(a)))]:[],marketCheckpoint:root.EaiMarket?.cleanCheckpoint(raw?.marketCheckpoint)||null,schoolCheckpoint:['yard','classroom','theater'].includes(raw?.schoolCheckpoint)?raw.schoolCheckpoint:null};
   }
   // Fases 2-4: dois blocos de 2.400 px (o segundo espelhado), 10 bandeiras, checkpoint no meio e chefe no fim.
   const HALF=2400,LEVEL_WIDTH=HALF*2,FLAG_TOTAL=10;
@@ -57,6 +57,7 @@
     const flagXs=[...BASE_FLAGS,...BASE_FLAGS.map(x=>mirror(x,12))].slice(0,index===1?FLAG_TOTAL-2:FLAG_TOTAL);
     flagXs.forEach(x=>items.push({type:'flag',x,y:(surface(x)?.y||224)-25,w:12,h:25,taken:false}));
     [660,1320,2000].flatMap(x=>[x,mirror(x,9)]).forEach(x=>items.push({type:'juice',x,y:207,w:9,h:16,taken:false}));
+    items.push({type:'special',x:250,y:204,w:16,h:16,taken:false});
     // Ganchos onde a Jana se pendura com a mola (e a Lea se balança com o ioiô): dois sobre os buracos e dois altos, com latinhas bônus por cima.
     const hooks=[];
     for(const [x,y] of HOOKS){hooks.push({x,y});hooks.push({x:mirror(x),y});}
@@ -68,6 +69,10 @@
   class World{
     constructor(index,character,upgrades={}){
       this.level=createLevel(index);this.character=CHARACTERS[character]||CHARACTERS[0];this.upgrades=upgrades;
+      // Item especial de cada personagem: fica guardado no save (upgrades.items) quando achado.
+      // Toda fase tem o item perto do começo para quem ainda não achou; antes disso, sonhos.
+      this.itemFound=(upgrades.items||[]).includes(this.character.id);
+      if(this.itemFound)for(const it of this.level.items)if(it.type==='special')it.taken=true;
       this.player={x:55,y:185,w:14,h:27,vx:0,vy:0,dir:1,grounded:false,hp:6+(upgrades.armor?2:0),maxHp:6+(upgrades.armor?2:0),inv:0,jumps:0,slide:0,slideCooldown:0,shoot:0};
       this.camera=0;this.time=0;this.flags=0;this.flagTotal=this.level.flagTotal;this.cans=0;this.checkpoint=index===1;this.particles=[];this.shots=[];this.events=[];this.status='playing';this.prev={};this.bossDefeated=false;
       this.schoolStage=index===1?(upgrades.schoolCheckpoint==='classroom'?'michelly':upgrades.schoolCheckpoint==='theater'?'juju':'yard'):null;this.schoolCheckpoint=index===1?(upgrades.schoolCheckpoint||'yard'):null;
@@ -97,9 +102,9 @@
       }
       p.vx=hanging?0:p.slide>0?p.dir*265:axis*c.speed;
       if(input.shoot&&p.shoot<=0){
-        const wpn=WEAPONS[c.weapon||'badogue'],aim=wpn.aim&&this.upgrades.badogue&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
+        const wpn=WEAPONS[c.weapon||'badogue'],aim=wpn.aim&&this.itemFound&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
         let dx=p.dir,dy=0;if(aim){dx=aim.x-x;dy=aim.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
-        const made=playerShot(c,this.upgrades,x,y,dx,dy);p.shoot=made.cooldown;this.shots.push(made.shot);this.event('shoot',{weapon:made.shot.weapon||'pao'});
+        const made=playerShot(c,{...this.upgrades,badogue:this.itemFound},x,y,dx,dy);p.shoot=made.cooldown;this.shots.push(made.shot);this.event('shoot',{weapon:made.shot.weapon||'pao'});
       }
       const oldBottom=p.y+p.h;
       if(!hanging){
@@ -114,7 +119,7 @@
       if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
       for(const item of this.level.items){if(item.taken)continue;let range=item.type==='can'&&this.upgrades.magnet?36:5;
         if(overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},item)){
-          item.taken=true;if(item.type==='can'){this.cans++;this.event('can');}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
+          item.taken=true;if(item.type==='can'){this.cans++;this.event('can');}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}if(item.type==='special'){this.itemFound=true;this.event('item',{weapon:this.character.weapon,character:this.character.id});}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
         }
       }
       for(const e of this.level.enemies){if(e.hp<=0)continue;e.hit=Math.max(0,e.hit-dt);
@@ -162,7 +167,7 @@
         if(press('jump')&&(p.grounded||p.jumps<1)){p.vy=-290;p.grounded=false;p.jumps++;}
         p.vy+=800*dt;p.y+=p.vy*dt;if(p.y>=190){p.y=190;p.vy=0;p.grounded=true;p.jumps=0;}
         if(press('slide'))p.slide=.36;else p.slide=Math.max(0,p.slide-dt);
-        if(input.shoot&&p.shoot<=0&&this.upgrades.badogue){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
+        if(input.shoot&&p.shoot<=0&&this.itemFound){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
         for(const w of this.sonicWaves){w.x+=w.vx*dt;w.life-=dt;if(overlap(w,p)&&p.slide<=0&&p.inv<=0){this.hit();w.life=0;}}
         this.sonicWaves=this.sonicWaves.filter(w=>w.life>0);
       }

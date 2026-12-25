@@ -57,10 +57,20 @@ test('each Canário has a special item: badogue far, pião close and strong, mol
   const dmg=c=>playerShot(CHARACTERS[c],{badogue:true},0,0,1,0).shot.damage;
   assert.ok(dmg(1)>dmg(0)&&dmg(1)>dmg(2),'pião hits hardest');
   for(let c=0;c<4;c++){const s=playerShot(CHARACTERS[c],{},0,0,1,0).shot;assert.equal(s.weapon,undefined,'sonho before the item');}
-  const w=new World(2,3,{badogue:true});w.shots=[];const p=w.player;Object.assign(p,{x:200,y:197});w.level.enemies=[];
+  const w=new World(2,3,{items:['lea']});w.shots=[];const p=w.player;Object.assign(p,{x:200,y:197});w.level.enemies=[];
   w.step(1/60,{shoot:true});const yo=w.shots[0];assert.equal(yo.weapon,'ioio');
   let maxX=yo.x;for(let i=0;i<120&&w.shots.includes(yo);i++){w.step(1/60,{});maxX=Math.max(maxX,yo.x);}
   assert.ok(!w.shots.includes(yo)&&maxX>260,'yo-yo goes out and comes back to the hand');
+});
+test('every level has the special item near the start; before it, sonhos; it is kept per character',()=>{
+  for(const level of [1,2,3])for(let c=0;c<4;c++){
+    const w=new World(level,c,{items:[]});const sp=w.level.items.find(i=>i.type==='special');assert.ok(sp&&sp.x<400,'item near the start');
+    w.step(1/60,{shoot:true});assert.equal(w.shots.at(-1).weapon,undefined,'sonho first');
+    w.player.shoot=0;Object.assign(w.player,{x:sp.x,y:sp.y-10});w.step(1/60,{});assert.ok(w.itemFound);assert.ok(w.events.some(e=>e.type==='item'&&e.character===CHARACTERS[c].id));
+    w.player.shoot=0;w.step(1/60,{});w.step(1/60,{shoot:true});assert.equal(w.shots.at(-1).weapon,CHARACTERS[c].weapon);
+    const again=new World(level,c,{items:[CHARACTERS[c].id]});assert.ok(again.itemFound&&again.level.items.find(i=>i.type==='special').taken,'already found: no pickup, item in hand');
+  }
+  assert.deepEqual(cleanSave({badogue:true}).items,['luketa']);
 });
 test('Jana hangs on hooks with the mola and jumps higher from them; others pass by',()=>{
   for(const c of [2,0]){
