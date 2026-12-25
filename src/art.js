@@ -103,9 +103,10 @@
   }
   // Item especial esperando para ser pego: ícone do item do personagem com brilho pulsando.
   function specialItem(g,weapon,x,y,t){
-    const r=10+Math.sin(t*5)*2;g.fillStyle='rgba(255,229,138,.28)';g.beginPath();g.arc(x+8,y+8,r,0,Math.PI*2);g.fill();
-    if(!window.EaiAssets?.draw(g,'weapon:'+(weapon||'badogue'),x,y,16,16))rect(g,x+3,y+3,10,10,'#e8c586');
-    if(Math.floor(t*4)%2)rect(g,x+14,y-2,2,2,'#fff6c8');
+    // Ícone pouco maior que o item na mão (~6 px), só para dar para ver no chão.
+    const size=9,cx=x+8,cy=y+11,r=7+Math.sin(t*5)*1.5;g.fillStyle='rgba(255,229,138,.28)';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
+    if(!window.EaiAssets?.draw(g,'weapon:'+(weapon||'badogue'),cx-size/2,cy-size/2,size,size))rect(g,cx-3,cy-3,6,6,'#e8c586');
+    if(Math.floor(t*4)%2)rect(g,cx+5,cy-7,2,2,'#fff6c8');
   }
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
