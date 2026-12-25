@@ -81,7 +81,7 @@
     get sceneName(){return SCENES[this.scene];}
     get boss(){return this.level.enemies.find(e=>e.boss&&e.hp>0);}
     get goal(){
-      if(this.scene==='street')return this.slingshot?'ATRAVESSE A FAVELA ATÉ O SACOLÃO →':'PEGUE O BADOQUE NA LAJE';
+      if(this.scene==='street')return this.slingshot?'ATRAVESSE A FAVELA ATÉ O SACOLÃO →':`PEGUE ${this.itemLabel()} NA LAJE`;
       if(this.scene==='sewer')return 'EXPLORE • E NA ESCADA PARA VOLTAR';
       if(this.scene.startsWith('hideout'))return 'PEGUE O QUE PUDER • E NA PORTA PARA VOLTAR';
       if(this.scene==='cart')return this.cartMode==='riding'?'↑ / ↓: DESVIE NOS CORREDORES':'ENTRANDO / SAINDO DO CARRINHO';
@@ -93,6 +93,8 @@
     }
     hint(text){if(this.time-this.lastHint>2){this.lastHint=this.time;this.event('hint',{text});}}
     award(id){if(!this.achievements.has(id)){this.achievements.add(id);this.event('achievement',{id,title:ACHIEVEMENTS[id]});}}
+    // Nome do item especial do personagem, para as mensagens ("o badogue", "o pião", "a mola maluca", "o ioiô").
+    itemLabel(article=true){const id=this.character.weapon||'badogue',name=E.WEAPONS[id].name.toUpperCase();return article?(id==='mola'?'A ':'O ')+name:name;}
     snapshot(){return {version:2,scene:this.scene,slingshot:this.slingshot,cans:this.cans,collected:[...this.collected],redFlag:this.redFlag,time:this.time};}
     setCheckpoint(persist=true){this.checkpointData=this.snapshot();this.checkpoint=true;if(persist)this.event('marketCheckpoint',{checkpoint:this.checkpointData});}
     restore(data){this.slingshot=data.slingshot;this.collected=new Set(data.collected);this.flags=flagIds.filter(id=>this.collected.has(id)).length;this.cans=data.cans;this.redFlag=data.redFlag;this.time=data.time;this.sceneCache={};this.status='playing';this.enter(data.scene);this.player.hp=this.player.maxHp;this.player.inv=1.5;}
@@ -165,17 +167,20 @@
       this.event('scene',{name:SCENES[scene],scene});
     }
     fire(input){
-      const p=this.player;if(p.shoot>0)return;
+      const p=this.player,c=this.character;if(p.shoot>0)return;
       let target=input.aim;
-      if(this.slingshot&&!target){
+      const weapon=E.WEAPONS[c.weapon||'badogue'],canAim=this.slingshot&&weapon.aim;
+      if(canAim&&!target){
         const candidates=this.scene==='warehouse'?this.supports.filter(s=>s.hp>0):this.scene==='garage'&&this.boss?.exposed<=0?this.bags.filter(b=>!b.exploded):this.level.enemies.filter(e=>e.hp>0&&e.visible!==false);
         const nearest=candidates.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
         if(nearest&&Math.abs(nearest.x-p.x)<440)target={x:nearest.x+nearest.w/2,y:nearest.y+nearest.h/2};
       }
       let dx=p.dir,dy=0;const x=p.x+p.w/2,y=p.y+12;
-      if(this.slingshot&&target){dx=target.x-x;dy=target.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
-      p.shoot=.34-(this.upgrades.power||0)*.04;
-      this.shots.push({x:x+dx*10,y:y+dy*10,w:5,h:5,vx:dx*(this.slingshot?340:255),vy:dy*(this.slingshot?340:255),life:this.slingshot?2:1,enemy:false,damage:1+(this.upgrades.power||0),sling:this.slingshot});this.event('shoot');
+      if(canAim&&target){dx=target.x-x;dy=target.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
+      // Cada personagem ataca só com o próprio item (badogue, pião, mola ou ioiô) depois de achá-lo na laje; antes, pão.
+      if(this.slingshot){const made=E.playerShot(c,{...this.upgrades,badogue:true},x,y,dx,dy);made.shot.special=true;p.shoot=made.cooldown;this.shots.push(made.shot);}
+      else{p.shoot=.34-(this.upgrades.power||0)*.04;this.shots.push({x:x+dx*10,y:y+dy*10,w:5,h:5,vx:dx*255,vy:0,life:1,enemy:false,damage:1+(this.upgrades.power||0),sling:false});}
+      this.event('shoot');
     }
     enemyShot(e,kind='expired',speed=110){
       const p=this.player,dx=p.x-e.x,dy=p.y-e.y,len=Math.hypot(dx,dy)||1;
@@ -207,9 +212,11 @@
         let spent=false;
         for(const b of this.bags)if(!b.exploded&&overlap(s,b)){this.explode(b);s.life=0;spent=true;break;}
         if(spent)continue;
-        if(this.scene==='warehouse'&&s.sling){for(const support of this.supports){if(support.hp>0&&overlap(s,support)){if(support.hit<=0){support.hp=Math.max(0,support.hp-s.damage);support.hit=.18;this.burst(support.x,support.y+20,'#d9ac62');}s.life=0;spent=true;break;}}}
+        if(s.returns&&s.maxLife-s.life>s.returns&&!s.back){s.back=true;s.vx=-s.vx;s.vy=-s.vy;}
+        if(s.back&&overlap(s,this.player)){s.life=0;continue;}
+        if(this.scene==='warehouse'&&s.special){for(const support of this.supports){if(support.hp>0&&overlap(s,support)){if(support.hit<=0){support.hp=Math.max(0,support.hp-s.damage);support.hit=.18;this.burst(support.x,support.y+20,'#d9ac62');}s.life=0;spent=true;break;}}}
         if(spent)continue;
-        for(const e of this.level.enemies)if(e.hp>0&&e.visible!==false&&overlap(s,e)){if(!e.boss||s.sling)this.strike(e,s.damage);s.life=0;break;}
+        for(const e of this.level.enemies)if(e.hp>0&&e.visible!==false&&overlap(s,e)&&!s.hitIds?.includes(e)){if(!e.boss||s.special)this.strike(e,s.damage);if(s.pierce||s.returns)s.hitIds.push(e);else{s.life=0;break;}}
       }
       this.shots=this.shots.filter(s=>s.life>0);
     }
@@ -218,7 +225,7 @@
       for(const it of this.level.items){if(it.taken)continue;const range=it.type==='can'&&this.upgrades.magnet?32:4;
         if(!overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},it))continue;
         it.taken=true;this.collected.add(it.id);
-        if(it.type==='slingshot'){this.slingshot=true;this.event('hint',{text:'Badogue encontrado! Mire com o mouse e clique para disparar. Leve-o até o Sacolão.'});}
+        if(it.type==='slingshot'){this.slingshot=true;const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
         if(it.type==='flag'){this.flags=flagIds.filter(id=>this.collected.has(id)).length;this.event('flag');if(this.flags===FLAG_TOTAL)this.award('flags');}
         if(it.type==='can'){this.cans++;this.event('can');}
         if(it.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}
@@ -314,7 +321,7 @@
         if(Math.abs(p.x-880)<50&&p.y>STREET_GROUND-29){this.returnX=520;this.enter('sewer');return;}
         const door=SECRET_DOORS.find(d=>Math.abs(p.x+p.w/2-d.x)<16&&p.y>STREET_GROUND-29);
         if(door){this.returnX=door.x-p.w/2;this.enter(door.scene);return;}
-        if(p.x>4340+SACOLAO_SHIFT){if(!this.slingshot){this.hint('O Sacolão está fechado! Volte à laje e pegue o badogue.');return;}this.enter('cart');this.setCheckpoint(false);return;}
+        if(p.x>4340+SACOLAO_SHIFT){if(!this.slingshot){this.hint(`O Sacolão está fechado! Volte à laje e pegue ${this.itemLabel().toLowerCase()}.`);return;}this.enter('cart');this.setCheckpoint(false);return;}
       }
       if(this.scene==='sewer'&&p.x>60&&p.x<220&&p.y<175){this.enter('street',true);return;}
       if(this.scene.startsWith('hideout')&&p.x<70&&p.grounded){this.enter('street',true);return;}

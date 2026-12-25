@@ -206,5 +206,5 @@
     // Juca watches the market from the wall.
     if(index===0&&!window.EaiAssets?.draw(g,'cat',621-cam,148,24,24)){const x=625-cam;rect(g,x,156,14,8,'#e9ebd1');rect(g,x+10,150,7,9,'#e9ebd1');rect(g,x+10,148,2,4,'#e9ebd1');rect(g,x+15,148,2,4,'#e9ebd1');rect(g,x+15,153,1,1,'#557866');rect(g,x+2,162,2,6,'#e9ebd1');rect(g,x+10,162,2,6,'#e9ebd1');rect(g,x-4,153,3,8,'#e9ebd1');}
   }
-  window.EaiArt={render,sprite,sky,foreground,enemy,crate,rect,text};
+  window.EaiArt={render,sprite,sky,foreground,enemy,crate,rect,text,weaponShot};
 })();

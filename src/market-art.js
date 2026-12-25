@@ -204,7 +204,7 @@
       R(g,858,188,46,4,'#273f36');for(let x=860;x<902;x+=6)R(g,x,189,2,3,'#90a58b');if(Math.abs(w.player.x-880)>=70)T(g,'↓ ACESSO AO ESGOTO',880,177,6,'#e7dcac','center');
       T(g,'BADOQUE ↑',1048,24,7,'#ffe6a0','center');
       if(Math.abs(w.player.x-880)<70)portal(g,859,147,'ESGOTO');
-      const sac=w.level.width-460;if(w.player.x>sac+120)portal(g,sac+175,147,w.slingshot?'E • ENTRAR':'BADOQUE',w.slingshot?'#c6e098':'#ef9674');
+      const sac=w.level.width-460;if(w.player.x>sac+120)portal(g,sac+175,147,w.slingshot?'E • ENTRAR':w.itemLabel(false),w.slingshot?'#c6e098':'#ef9674');
       // Portas secretas só se revelam quando Luketa está bem na frente delas.
       for(const d of EaiMarket.SECRET_DOORS)if(Math.abs(w.player.x+w.player.w/2-d.x)<16&&w.player.y>150)portal(g,d.x-21,147,'E • ENTRAR','#f3d27a');
     }
@@ -212,7 +212,7 @@
     if(w.scene==='sewer'&&EaiAssets.images['market:sewer-bg']){for(let k=0;k<14;k++){const x=((k*53+t*22)%500)-10;R(g,x,588+(k*7)%28,6+(k%3)*3,1,'#a9c79a80');}}
     if(w.scene==='sewer'){portal(g,98,110,'VOLTAR À RUA');obj(g,'trash',18,540,24,28);}
     for(const it of w.level.items){if(it.taken)continue;const y=it.y+Math.sin(t*3+it.x)*2;
-      if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();obj(g,'slingshot',it.x-4,y-8,24,26);}
+      if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();if(!(w.character.weapon&&w.character.weapon!=='badogue'&&EaiAssets.draw(g,'weapon:'+w.character.weapon,it.x-2,y-6,20,20)))obj(g,'slingshot',it.x-4,y-8,24,26);}
       else if(it.type==='flag')EaiAssets.draw(g,'market:flag',it.x-4,y,24,28);
       else EaiAssets.draw(g,it.type,it.x,y,it.w,it.h);
     }
@@ -252,10 +252,10 @@
       sprite(g,p.x,197,0,t,1,r.phase==='approach'||r.phase==='exit'?'run':'idle');
     }else if(p.inv<=0||Math.floor(t*14)%2){
       sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
-      if(w.slingshot&&p.shoot>.16&&w.scene!=='cart'&&!EaiAssets.config.characters[w.character.id]?.atlas)obj(g,'slingshot',p.x+(p.dir>0?10:-10),p.y+6,13,14);
+      if(w.slingshot&&(w.character.weapon||'badogue')==='badogue'&&p.shoot>.16&&w.scene!=='cart'&&!EaiAssets.config.characters[w.character.id]?.atlas)obj(g,'slingshot',p.x+(p.dir>0?10:-10),p.y+6,13,14);
     }
     if(w.scene==='cart'&&w.cartMode==='riding')obj(g,'cart',p.x-9,p.y+11,42,35);
-    for(const s of w.shots){if(s.kind==='box')box(g,s.x,s.y,s.w,s.h);else if(s.kind==='expired')obj(g,'expired',s.x,s.y,s.w,s.h);else if(s.kind==='fruit')EaiAssets.draw(g,'market:fruit-shot',s.x,s.y,8,8)||EaiAssets.draw(g,'fruit',s.x,s.y,8,8);else if(s.sling){R(g,s.x,s.y,4,4,'#e4dfb9');R(g,s.x+1,s.y,2,1,'#fff9dd');}else EaiAssets.draw(g,'bread',s.x,s.y,8,8);}
+    for(const s of w.shots){if(s.kind==='box')box(g,s.x,s.y,s.w,s.h);else if(s.kind==='expired')obj(g,'expired',s.x,s.y,s.w,s.h);else if(s.kind==='fruit')EaiAssets.draw(g,'market:fruit-shot',s.x,s.y,8,8)||EaiAssets.draw(g,'fruit',s.x,s.y,8,8);else if(s.weapon&&s.weapon!=='badogue')EaiArt.weaponShot(g,s,w.player,t);else if(s.sling){R(g,s.x,s.y,4,4,'#e4dfb9');R(g,s.x+1,s.y,2,1,'#fff9dd');}else EaiAssets.draw(g,'bread',s.x,s.y,8,8);}
     hazards(g,w);
     for(const ex of w.explosions){const radius=(1-ex.life/.45)*ex.radius;g.strokeStyle='#ffd17e';g.lineWidth=3;g.beginPath();g.arc(ex.x,ex.y,radius,0,Math.PI*2);g.stroke();g.fillStyle='#f6b65a25';g.fill();}
     for(const f of w.particles)R(g,f.x,f.y,2,2,f.color);
@@ -270,7 +270,7 @@
       if(r?.phase==='talk'&&window.EaiCutscene){const line=EaiMarket.RESCUE_LINES[r.line];EaiCutscene.drawDialogue(g,line,r.shown,t,{top:true});if(r.line===0)T(g,'TOQUE / E / ESPAÇO PARA CONTINUAR',240,124,7,'#f6ecd0','center');}
       else if(r?.phase==='exit'){R(g,45,234,390,26,'#17352de8');T(g,'Luketa e Tuca correm para a escola!',240,250,8,'#f6e7ba','center');}
     }
-    if(w.aim&&w.slingshot&&!['cart','rescue','unloading'].includes(w.scene)){
+    if(w.aim&&w.slingshot&&EaiEngine.WEAPONS[w.character.weapon||'badogue'].aim&&!['cart','rescue','unloading'].includes(w.scene)){
       const x=w.aim.x-w.camera,y=w.aim.y-w.cameraY;g.strokeStyle='#fff1bc';g.lineWidth=1;g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();
     }
   }

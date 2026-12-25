@@ -140,3 +140,12 @@ test('every shelf and crate in the hideouts can be reached',()=>{
   assert.equal(seen.size,P.length,`${scene}: char ${c} cannot reach every platform`);
  }
 });
+test('in the Mercado each character attacks only with their own item after finding it on the laje',()=>{
+ for(const [c,weapon] of [[0,'badogue'],[1,'peao'],[2,'mola'],[3,'ioio']]){
+  const w=new MarketWorld(c,{});w.level.enemies=[];
+  w.step(1/60,{shoot:true});assert.equal(w.shots[0].weapon,undefined,'bread before the item');
+  w.slingshot=true;w.shots=[];w.player.shoot=0;w.step(1/60,{});w.step(1/60,{shoot:true});
+  assert.equal(w.shots[0].weapon,weapon,`character ${c} uses ${weapon}`);assert.ok(w.shots[0].special);
+  assert.match(new MarketWorld(c,{}).goal,new RegExp(require('../src/engine.js').WEAPONS[weapon].name.toUpperCase()));
+ }
+});
