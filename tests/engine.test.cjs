@@ -56,7 +56,8 @@ test('each Canário has a special item: badogue far, pião close and strong, mol
   assert.ok(range('badogue')>range('mola')&&range('mola')>range('peao'));
   const dmg=c=>playerShot(CHARACTERS[c],{badogue:true},0,0,1,0).shot.damage;
   assert.ok(dmg(1)>dmg(0)&&dmg(1)>dmg(2),'pião hits hardest');
-  const w=new World(2,3,{});w.shots=[];const p=w.player;Object.assign(p,{x:200,y:197});w.level.enemies=[];
+  for(let c=0;c<4;c++){const s=playerShot(CHARACTERS[c],{},0,0,1,0).shot;assert.equal(s.weapon,undefined,'sonho before the item');}
+  const w=new World(2,3,{badogue:true});w.shots=[];const p=w.player;Object.assign(p,{x:200,y:197});w.level.enemies=[];
   w.step(1/60,{shoot:true});const yo=w.shots[0];assert.equal(yo.weapon,'ioio');
   let maxX=yo.x;for(let i=0;i<120&&w.shots.includes(yo);i++){w.step(1/60,{});maxX=Math.max(maxX,yo.x);}
   assert.ok(!w.shots.includes(yo)&&maxX>260,'yo-yo goes out and comes back to the hand');

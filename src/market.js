@@ -177,7 +177,7 @@
       }
       let dx=p.dir,dy=0;const x=p.x+p.w/2,y=p.y+12;
       if(canAim&&target){dx=target.x-x;dy=target.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
-      // Cada personagem ataca só com o próprio item (badogue, pião, mola ou ioiô) depois de achá-lo na laje; antes, pão.
+      // Cada personagem ataca só com o próprio item (badogue, pião, mola ou ioiô) depois de achá-lo na laje; antes, sonhos.
       if(this.slingshot){const made=E.playerShot(c,{...this.upgrades,badogue:true},x,y,dx,dy);made.shot.special=true;p.shoot=made.cooldown;this.shots.push(made.shot);}
       else{p.shoot=.34-(this.upgrades.power||0)*.04;this.shots.push({x:x+dx*10,y:y+dy*10,w:5,h:5,vx:dx*255,vy:0,life:1,enemy:false,damage:1+(this.upgrades.power||0),sling:false});}
       this.event('shoot');

@@ -16,8 +16,9 @@
   };
   function playerShot(character,upgrades,x,y,dx,dy){
     const id=character.weapon||'badogue',wpn=WEAPONS[id],power=upgrades.power||0;
-    // Luketa sem o badogue (antes da laje do Mercado) arremessa pão, como antes.
-    if(id==='badogue'&&!upgrades.badogue)return {shot:{x:x+dx*10,y:y+dy*10,w:7,h:6,vx:dx*270,vy:0,life:1.15,enemy:false,damage:1+power,sling:false},cooldown:.36-power*.055};
+    // Antes de achar o item especial (laje do Mercado), todo mundo arremessa sonhos.
+    // upgrades.badogue = itens especiais liberados (fica true ao terminar o Mercado).
+    if(!upgrades.badogue)return {shot:{x:x+dx*10,y:y+dy*10,w:7,h:6,vx:dx*270,vy:0,life:1.15,enemy:false,damage:1+power,sling:false},cooldown:.36-power*.055};
     return {shot:{x:x+dx*10-wpn.w/2,y:y+dy*10-wpn.h/2,w:wpn.w,h:wpn.h,vx:dx*wpn.speed,vy:dy*wpn.speed,life:wpn.life,maxLife:wpn.life,enemy:false,damage:wpn.damage+power*(id==='peao'?2:1),weapon:id,sling:id==='badogue',pierce:!!wpn.pierce,returns:wpn.returns,hitIds:[]},cooldown:wpn.cooldown-power*.04};
   }
   const LEVELS = [
@@ -96,7 +97,7 @@
       }
       p.vx=hanging?0:p.slide>0?p.dir*265:axis*c.speed;
       if(input.shoot&&p.shoot<=0){
-        const wpn=WEAPONS[c.weapon||'badogue'],aim=wpn.aim&&(c.weapon!=='badogue'||this.upgrades.badogue)&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
+        const wpn=WEAPONS[c.weapon||'badogue'],aim=wpn.aim&&this.upgrades.badogue&&input.aim?input.aim:null,x=p.x+p.w/2,y=p.y+12;
         let dx=p.dir,dy=0;if(aim){dx=aim.x-x;dy=aim.y-y;const length=Math.hypot(dx,dy)||1;dx/=length;dy/=length;if(Math.abs(dx)>.05)p.dir=dx>0?1:-1;}
         const made=playerShot(c,this.upgrades,x,y,dx,dy);p.shoot=made.cooldown;this.shots.push(made.shot);this.event('shoot',{weapon:made.shot.weapon||'pao'});
       }
@@ -161,7 +162,7 @@
         if(press('jump')&&(p.grounded||p.jumps<1)){p.vy=-290;p.grounded=false;p.jumps++;}
         p.vy+=800*dt;p.y+=p.vy*dt;if(p.y>=190){p.y=190;p.vy=0;p.grounded=true;p.jumps=0;}
         if(press('slide'))p.slide=.36;else p.slide=Math.max(0,p.slide-dt);
-        if(input.shoot&&p.shoot<=0&&(this.character.weapon!=='badogue'||this.upgrades.badogue)){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
+        if(input.shoot&&p.shoot<=0&&this.upgrades.badogue){p.shoot=.45;this.waveTimer+=1.2;this.event('shoot');this.event('jujuStun');}
         for(const w of this.sonicWaves){w.x+=w.vx*dt;w.life-=dt;if(overlap(w,p)&&p.slide<=0&&p.inv<=0){this.hit();w.life=0;}}
         this.sonicWaves=this.sonicWaves.filter(w=>w.life>0);
       }
