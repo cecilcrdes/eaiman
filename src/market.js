@@ -220,9 +220,9 @@
       }
       this.shots=this.shots.filter(s=>s.life>0);
     }
-    collect(){
+    collect(dt=1/60){
       const p=this.player;
-      for(const it of this.level.items){if(it.taken)continue;const range=it.type==='can'&&this.upgrades.magnet?32:4;
+      for(const it of this.level.items){if(it.taken)continue;const range=4;if(it.type==='can'&&this.upgrades.magnet)E.magnetPull(it,p,dt);
         if(!overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},it))continue;
         it.taken=true;this.collected.add(it.id);
         if(it.type==='slingshot'){this.slingshot=true;const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
@@ -305,7 +305,7 @@
         if(input.down&&!this.prev.down)this.cartLane=Math.min(2,this.cartLane+1);
         this.cartX+=dt*(input.left?76:input.right?125:100);p.x=this.cartX;p.y+=( [105,155,205][this.cartLane]-p.y)*Math.min(1,dt*12);
         for(const o of this.cartObstacles){const box={x:o.x,y:[112,162,212][o.lane],w:o.w,h:o.h};if(!o.hit&&overlap({x:p.x-6,y:p.y,w:32,h:28},box)){o.hit=true;this.hit();p.vy=0;this.burst(o.x,box.y,'#bb8c50');}}
-        this.collect();
+        this.collect(dt);
         if(this.cartX>1840){this.cartMode='leaving';this.exitTime=0;this.event('hint',{text:'Fim do corredor. Luketa sai do carrinho para enfrentar Teca.'});}
       }else{this.exitTime+=dt;p.x+=dt*35;p.y=197-Math.sin(Math.min(this.exitTime,1)*Math.PI)*36;if(this.exitTime>1.2){this.enter('mariana');this.setCheckpoint(false);}}
       this.camera=clamp(p.x-145,0,this.level.width-480);
@@ -355,12 +355,12 @@
         this.movement(dt,input);
         if(this.status!=='playing')return;
         if(input.shoot)this.fire(input);
-        this.collect();if(this.scene==='street')this.checkSecretRoofs();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
+        this.collect(dt);if(this.scene==='street')this.checkSecretRoofs();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
         if(this.status!=='playing')return;
         if(this.transitionTimer>0){this.transitionTimer-=dt;if(this.transitionTimer<=0){
           if(this.scene==='mariana'){this.enter('warehouse');this.player.hp=this.player.maxHp;this.setCheckpoint(true);}
           else if(this.scene==='warehouse'){this.enter('unloading');this.player.hp=this.player.maxHp;this.setCheckpoint(true);}
-          else if(this.scene==='garage'){this.enter('rescue');this.setCheckpoint(true);}
+          else if(this.scene==='garage'){if((this.upgrades.completed||0)>=1){this.status='won';this.event('win');}else{this.enter('rescue');this.setCheckpoint(true);}}
         }}
         if(this.status==='playing')this.interact(input);
         this.camera=clamp(p.x-175,0,Math.max(0,this.level.width-480));this.cameraY=clamp(p.y-(this.scene==='street'?40:125),this.scene==='street'?-56:0,Math.max(0,this.level.height-270));
