@@ -264,7 +264,7 @@
     if(w.scene==='cart'){
       R(g,140,45,200,3,'#233c32');R(g,140,45,200*Math.min(1,w.cartX/1840),3,'#e6c565');
     }
-    if(w.scene==='unloading'&&w.stageTime<22)T(g,(w.stageTime<11?'CAMINHÕES':'PILHAS DE CAIXAS')+' • '+Math.ceil(22-w.stageTime)+'s',240,51,8,'#fae4a8','center');
+    if(w.scene==='unloading'&&w.stageTime<22)T(g,(w.stageTime<11?'CAMINHÕES':'PILHAS DE CAIXAS')+' • '+Math.ceil(22-w.stageTime)+'s',240,72,8,'#fae4a8','center');
     if(w.scene==='rescue'){
       const r=w.rescue;
       if(r?.phase==='talk'&&window.EaiCutscene){const line=EaiMarket.RESCUE_LINES[r.line];EaiCutscene.drawDialogue(g,line,r.shown,t,{top:true});if(r.line===0)T(g,'TOQUE / E / ESPAÇO PARA CONTINUAR',240,124,7,'#f6ecd0','center');}

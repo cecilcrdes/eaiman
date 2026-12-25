@@ -50,7 +50,7 @@
       }
     }
     // Fases longas: o cenário de 2.400 px se repete até o fim da fase.
-    if(window.EaiAssets?.images[LEVELS[index].theme+':street']){for(let x=Math.floor(camera/2400)*2400;x<camera+480;x+=2400){if(x+2400>=EaiEngine.LEVEL_WIDTH)EaiAssets.draw(g,LEVELS[index].theme+':street',x-camera,0,2400,270);else streetWithoutGate(g,LEVELS[index].theme+':street',x-camera);}finishGate(g,index,camera);return;}
+    if(window.EaiAssets?.images[LEVELS[index].theme+':street']){for(let x=Math.floor(camera/2400)*2400;x<camera+480;x+=2400){if(x+2400>=EaiEngine.LEVEL_WIDTH||window.EaiAssetConfig?.scenes?.[LEVELS[index].theme]?.bakedGate===false)EaiAssets.draw(g,LEVELS[index].theme+':street',x-camera,0,2400,270);else streetWithoutGate(g,LEVELS[index].theme+':street',x-camera);}finishGate(g,index,camera);return;}
     const l=LEVELS[index],pal=palettes[index];
     for(let i=-1;i<Math.ceil(EaiEngine.LEVEL_WIDTH/206)+1;i++){
       const wx=i*206+65,x=wx-camera;if(x>530||x< -210)continue;
@@ -188,7 +188,7 @@
     sky(g,index,cam,t);foreground(g,index,cam,t);
     g.save();g.translate(-Math.floor(cam),0);
     const plats=world?world.level.platforms:EaiEngine.createLevel(index).platforms;
-    for(const p of plats){if(p.x+p.w<cam||p.x>cam+480)continue;if(p.zone&&p.zone!=='corredor'&&window.EaiAssets?.images[p.zone==='refeitorio'?'scenery:schoolCafeteria':'scenery:schoolCourt'])continue;if(window.EaiAssets?.tile(g,p.h>20?'ground':'platform',p.x,p.y,p.w,p.h,p.h>20?24:20)){if(p.h<=20&&p.y>160&&p.w<100)crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);continue;}if(p.h>20){rect(g,p.x,p.y,p.w,p.h,'#6e7058');rect(g,p.x,p.y,p.w,4,'#c6bb91');rect(g,p.x,p.y+4,p.w,3,'#9d9a74');for(let i=Math.floor(p.x/24)*24;i<p.x+p.w;i+=24){rect(g,Math.max(i,p.x),p.y+14,Math.min(22,p.x+p.w-Math.max(i,p.x)),1,'#8c8a67');rect(g,i+11,p.y+8,1,7,'#92916c');rect(g,i+7,p.y+30,14,2,'#5e6750');}}
+    for(const p of plats){if(p.x+p.w<cam||p.x>cam+480)continue;if(p.zone&&p.zone!=='corredor'&&window.EaiAssets?.images[p.zone==='refeitorio'?'scenery:schoolCafeteria':'scenery:schoolCourt'])continue;const tileId=p.h>20?'ground':'platform',themed=window.EaiAssets?.images[LEVELS[index].theme+':'+tileId]?LEVELS[index].theme+':'+tileId:tileId;if(window.EaiAssets?.tile(g,themed,p.x,p.y,p.w,p.h,p.h>20?24:20)){if(p.h<=20&&p.y>160&&p.w<100)crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);continue;}if(p.h>20){rect(g,p.x,p.y,p.w,p.h,'#6e7058');rect(g,p.x,p.y,p.w,4,'#c6bb91');rect(g,p.x,p.y+4,p.w,3,'#9d9a74');for(let i=Math.floor(p.x/24)*24;i<p.x+p.w;i+=24){rect(g,Math.max(i,p.x),p.y+14,Math.min(22,p.x+p.w-Math.max(i,p.x)),1,'#8c8a67');rect(g,i+11,p.y+8,1,7,'#92916c');rect(g,i+7,p.y+30,14,2,'#5e6750');}}
       else{rect(g,p.x,p.y,p.w,p.h,'#8b714e');rect(g,p.x-2,p.y,p.w+4,3,'#cfb077');rect(g,p.x+3,p.y+5,p.w-6,2,'#b4925c');for(let i=p.x+8;i<p.x+p.w;i+=20)rect(g,i,p.y+3,2,9,'#625941');if(p.y>160&&p.w<100){crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);}}
     }
     if(world){
