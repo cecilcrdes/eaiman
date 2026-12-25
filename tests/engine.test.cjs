@@ -27,6 +27,7 @@ test('every flag of the long levels sits on a surface each character can reach',
     while(queue.length){const a=P[queue.shift()];P.forEach((b,j)=>{if(seen.has(j))return;const gap=Math.max(0,Math.max(a.x,b.x)-Math.min(a.x+a.w,b.x+b.w));if(gap>170||a.y-b.y>90)return;if(canJump(level,c,a,b)){seen.add(j);queue.push(j);}});}
     const flags=w.level.items.filter(t=>t.type==='flag');
     assert.equal(flags.length,level===1?8:10);
+    if(level===3){const topRoof=P.findIndex(p=>p.roof===12);assert.ok(seen.has(topRoof),`${CHARACTERS[c].name} cannot climb to the top of the morro`);}
     for(const f of flags){const s=P.findIndex(p=>f.x>=p.x&&f.x<=p.x+p.w&&Math.abs(p.y-(f.y+25))<2);assert.ok(s>=0&&seen.has(s),`${CHARACTERS[c].name} cannot reach flag ${f.x} in level ${level}`);}
   }
 });
