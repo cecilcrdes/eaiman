@@ -18,6 +18,16 @@
   function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch{storageOK=false;}$('save-status').textContent=storageOK?'PROGRESSO SALVO NESTE NAVEGADOR':'PROGRESSO TEMPORÁRIO • ARMAZENAMENTO INDISPONÍVEL';}
   persist();
   function beep(freq=440,duration=.1,type='square',volume=.025){if(muted)return;try{if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.value=freq;a.gain.setValueAtTime(volume,audio.currentTime);a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(a);a.connect(audio.destination);o.start();o.stop(audio.currentTime+duration);}catch{muted=true;updateSound();}}
+  // Trilha da fase: toca em loop enquanto se joga (pausa junto com o jogo) e respeita o botão de som.
+  let music=null,musicLevel=null;
+  function levelMusic(){if(!world)return null;const index=world.market?0:world.level?.index;return window.EaiAssetConfig?.music?.[index]?index:null;}
+  function syncMusic(){
+    const want=!muted&&world&&screen==='playing'?levelMusic():null;
+    if(want!==null&&want!==musicLevel){music?.pause();music=new Audio(encodeURI('assets/jogo/'+EaiAssetConfig.music[want]));music.loop=true;music.volume=.45;musicLevel=want;}
+    if(!music)return;
+    if(want===null&&musicLevel!==null&&(!world||levelMusic()!==musicLevel)){music.pause();music=null;musicLevel=null;return;}
+    if(!muted&&screen==='playing'){if(music.paused)music.play().catch(()=>{});}else if(!music.paused)music.pause();
+  }
   function updateSound(){$('sound').innerHTML=`♪ <span>${muted?'OFF':'ON'}</span>`;$('sound').setAttribute('aria-label',muted?'Ativar som':'Desativar som');}
   function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3200);}
   function setScreen(name,html='',focus=true){screen=name;ui.dataset.screen=name;input={};taps={};pointer=null;ui.innerHTML=html;$('stage').classList.toggle('active-game',name==='playing');if(name!=='playing'){clearTimeout(toastTimer);$('toast').classList.remove('show');}$('shade').classList.toggle('hidden',name!=='home');$('hud').classList.toggle('hidden',!world||!['playing','pause','dead'].includes(name));$('touch-controls').classList.toggle('hidden',name!=='playing');ui.style.pointerEvents=name==='playing'||name==='cutscene'?'none':'auto';if(name!=='cutscene')cutscene=null;if(focus){if(name==='playing')canvas.focus({preventScroll:true});else requestAnimationFrame(()=>ui.querySelector('button:not(:disabled)')?.focus({preventScroll:true}));}}
@@ -72,14 +82,15 @@
   const releaseAim=()=>{input.shoot=false;};
   canvas.addEventListener('pointerup',releaseAim);canvas.addEventListener('pointercancel',releaseAim);canvas.addEventListener('lostpointercapture',releaseAim);
   canvas.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!input.shoot)pointer=null;});
-  $('pause').onclick=pause;$('help').onclick=help;$('sound').onclick=()=>{muted=!muted;updateSound();beep(660,.12);};$('brand').onclick=e=>{e.preventDefault();if(screen==='playing')pause();else home();};
+  $('pause').onclick=pause;$('help').onclick=help;$('sound').onclick=()=>{muted=!muted;updateSound();beep(660,.12);syncMusic();};$('brand').onclick=e=>{e.preventDefault();if(screen==='playing')pause();else home();};
   $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('stage').requestFullscreen();}catch{toast('Seu navegador não permite tela cheia aqui.');}};
   let hudTime=0;
   function frame(ms){const dt=Math.min((ms-last)/1000||0,1/30);last=ms;clock+=dt;
     if(screen==='playing'&&world){world.step(dt,{...input,...taps,aim:pointer?{x:pointer.x+world.camera,y:pointer.y+(world.cameraY||0)}:null});taps={};for(const ev of world.events.splice(0)){switch(ev.type){case 'scene':toast(ev.name);updateHud();break;case 'hint':toast(ev.text);break;case 'schoolCheckpoint':save.schoolCheckpoint=ev.checkpoint;persist();toast(ev.checkpoint==='classroom'?'Checkpoint salvo: sala de aula.':'Checkpoint salvo: teatro da escola.');break;case 'schoolStage':toast(ev.stage==='michelly'?'Batalha de dança: acompanha as setas!':ev.stage==='juju'?'Juju no palco! Dança, desvia e usa o badogue.':'O palco está chegando…');break;case 'danceHit':beep(660,.07,'triangle');break;case 'jujuStun':toast('O disparo atrapalhou o canto de Juju!');break;case 'explosion':beep(65,.25,'sawtooth',.04);break;case 'achievement':if(!save.achievements.includes(ev.id))save.achievements.push(ev.id);persist();toast('Conquista: '+ev.title);break;case 'marketCheckpoint':save.marketCheckpoint=EaiMarket.cleanCheckpoint(ev.checkpoint);persist();toast('Ponto de apoio salvo: '+world.sceneName);break;case 'jump':beep(370,.08);break;case 'shoot':beep(190,.045,'triangle');break;case 'can':beep(1046,.06,'sine');break;case 'flag':beep(784,.2,'triangle');toast(`${world.flags}/${world.flagTotal||10} bandeiras! A turma tá contando com você.`);break;case 'juice':beep(660,.15,'sine');toast('Suco da vó! Um coração recuperado.');break;case 'hurt':beep(95,.15,'sawtooth');break;case 'bossDown':toast('Chefe vencido! A Jana está livre!');break;case 'checkpoint':toast('Ponto de apoio alcançado!');break;case 'gate':toast(ev.text);break;case 'dead':dead();break;case 'win':win();break;}}
       hudTime+=dt;if(hudTime>.08){updateHud();hudTime=0;}
     }
-    if(!muted&&screen==='playing'&&clock-lastMusic>.24){lastMusic=clock;const notes=[130.81,0,196,0,164.81,0,196,146.83,130.81,0,261.63,196,164.81,0,146.83,196];const note=notes[musicTick++%notes.length];if(note)beep(note,.16,'triangle',.018);}
+    syncMusic();
+    if(!muted&&screen==='playing'&&musicLevel===null&&clock-lastMusic>.24){lastMusic=clock;const notes=[130.81,0,196,0,164.81,0,196,146.83,130.81,0,261.63,196,164.81,0,146.83,196];const note=notes[musicTick++%notes.length];if(note)beep(note,.16,'triangle',.018);}
     if(screen==='cutscene'&&cutscene){cutscene.step(dt,{advance:taps.advance});taps={};cutscene.render(ctx,clock);if(cutscene.done){const done=cutsceneDone;cutscene=null;cutsceneDone=null;done?.();}requestAnimationFrame(frame);return;}
     if(world?.market)EaiMarketArt.render(ctx,world,clock);else EaiArt.render(ctx,world,clock,!world);requestAnimationFrame(frame);
   }

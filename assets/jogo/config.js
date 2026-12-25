@@ -37,6 +37,13 @@ window.EaiAssetConfig = {
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
 };
+// Música de cada fase (índice da fase: 0 Mercado, 1 Escola, 2 Campinho, 3 Topo).
+// Fase sem música usa a melodia simples do jogo.
+window.EaiAssetConfig.music = {
+  0:'../trilha sonora/musicas fases/fase 1-mercado.mp3',
+  1:'../trilha sonora/musicas fases/fase2-escola.mp3',
+  2:'../trilha sonora/musicas fases/fase3-campinho.mp3'
+};
 // Itens especiais de ataque (recortados de assets/personagens/armas1.png por tools/cut-weapon-icons.py)
 window.EaiAssetConfig.weapons = {
   badogue:'interface/arma-badogue.png', peao:'interface/arma-peao.png', mola:'interface/arma-mola.png', ioio:'interface/arma-ioio.png'

@@ -25,11 +25,11 @@ const html = read('index.html');
 for (const [, ref] of html.matchAll(/(?:src|href)="([^"#?]+)"/g)) if (!/^https?:|^data:/.test(ref)) add(ref);
 for (const [, ref] of read('styles.css').matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) if (!/^https?:|^data:/.test(ref)) add(ref);
 
-// 3) Imagens listadas em assets/jogo/config.js (caminhos relativos a assets/jogo/).
+// 3) Imagens e músicas listadas em assets/jogo/config.js (caminhos relativos a assets/jogo/).
 const sandbox = { window: {} };
 vm.runInNewContext(read('assets/jogo/config.js'), sandbox);
 (function walk(value) {
-  if (typeof value === 'string') { if (/\.(png|jpe?g|webp|gif|svg)$/i.test(value)) add(path.posix.join('assets/jogo', value)); }
+  if (typeof value === 'string') { if (/\.(png|jpe?g|webp|gif|svg|mp3|ogg)$/i.test(value)) add(path.posix.join('assets/jogo', value)); }
   else if (value && typeof value === 'object') Object.values(value).forEach(walk);
 })(sandbox.window.EaiAssetConfig);
 
