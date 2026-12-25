@@ -3,8 +3,9 @@
 (function(root){
   'use strict';
   const CHARS_PER_SECOND=42,AUTO_ADVANCE=5; // sem toque, a fala segue sozinha 5 s depois de completa
-  const NAMES={diretora:'Diretora Kátia',professora:'Prof.ª Paty',professor:'Prof. Carlos',bento:'Prof. Bento',luketa:'Luketa',tuca:'Tuca',narrador:''};
-  const TAG={diretora:'#5a78c0',professora:'#5c9a6e',professor:'#b0905a',bento:'#e8803a',luketa:'#e8bb40',tuca:'#aa4d33',narrador:'#3b5149'};
+  const SCENES={};
+  const NAMES={diretora:'Diretora Kátia',professora:'Prof.ª Paty',professor:'Prof. Carlos',bento:'Prof. Bento',luketa:'Luketa',tuca:'Tuca',jana:'Jana',lea:'Lea',narrador:''};
+  const TAG={diretora:'#5a78c0',professora:'#5c9a6e',professor:'#b0905a',bento:'#e8803a',luketa:'#e8bb40',tuca:'#aa4d33',jana:'#d96a3a',lea:'#4f8f6a',narrador:'#3b5149'};
   const TEAMS={rua:['TURMA DA RUA DE BAIXO','#c8504a'],valeskas:['AS VALESKAS','#df7297'],craques:['OS CRAQUES','#5d9cba'],topo:['EQUIPE DO TOPO','#a38abe'],canarios:['OS CANÁRIOS','#e8bb40']};
 
   // Roteiro da abertura no teatro da escola.
@@ -26,6 +27,22 @@
       {who:'bento',text:'Tomem cuidado e que comece a Batalha das Estrelas!',trophy:true,cheer:true,finale:true}
     ]
   };
+  // Final no Topo do Morro (depois de vencer o Vadinho). A fala do prêmio é provisória: troque à vontade.
+  SCRIPTS.final=[
+    {who:'narrador',text:'Topo do Morro. As equipes chegam com as bandeiras, e a comunidade inteira sobe para ver o fim da gincana.'},
+    {who:'diretora',text:'Atenção, pessoal! Com todas as bandeiras e o Vadinho vencido… os Canários ganharam a Batalha das Estrelas!',cheer:true,trophy:true},
+    {who:'tuca',text:'Man… a gente ganhou mesmo?!',trophy:true},
+    {who:'jana',text:'Ganhou! E ninguém ficou pra trás.',trophy:true},
+    {who:'lea',text:'Nem eu, presa lá no campinho!',trophy:true},
+    {who:'bento',text:'Vocês mostraram que equipe de verdade cuida de cada um. Isso vale mais que qualquer bandeira.',trophy:true},
+    {who:'diretora',text:'E agora, o prêmio que era segredo…',trophy:true},
+    {who:'diretora',text:'A Estrela fica na escola com o nome dos Canários, e o prêmio é uma reforma do Campinho da Pocinha para toda a comunidade!',cheer:true,trophy:true,prize:true},
+    {who:'luketa',text:'Pra todo mundo jogar! Até a Turma da Rua de Baixo, né, Tuca?',trophy:true},
+    {who:'tuca',text:'Até o Seu Maneco… se ele pedir desculpa!',trophy:true},
+    {who:'bento',text:'Parabéns, Canários! A Batalha das Estrelas é de vocês!',cheer:true,trophy:true,finale:true}
+  ];
+  SCENES.final='morro';
+  const KIDS=[['luketa',60,0],['tuca',86,1],['jana',112,2],['lea',138,3]];
   const CAST=[['diretora',150],['professora',205],['professor',255],['bento',305]];
   // Sprites dos professores (folhas em assets/personagens); sem elas, a arte desenhada em código.
   const SPRITE={diretora:'katia',professora:'paty',professor:'carlos',bento:'bento'};
@@ -50,7 +67,7 @@
     const img=image(who);
     if(SPRITE[who]&&hasSprite(who))root.EaiArt?.sprite(g,x+size/2-7*2.4,y+size*.2,{id:SPRITE[who]},0,1,'idle',2.4);
     else if(img){g.imageSmoothingEnabled=false;g.drawImage(img,0,0,img.width,img.height*.42,x+2,y+2,size-4,size-4);}
-    else if(who==='luketa'||who==='tuca'){const idx=who==='luketa'?0:1;root.EaiArt?.sprite(g,x+size/2-7*2.4,y+size*.18,idx,t,1,'idle',2.4);}
+    else if(['luketa','tuca','jana','lea'].includes(who)){const idx=['luketa','tuca','jana','lea'].indexOf(who);root.EaiArt?.sprite(g,x+size/2-7*2.4,y+size*.18,idx,t,1,'idle',2.4);}
     g.restore();
   }
   function drawDialogue(g,line,shown,t,opts={}){
@@ -76,6 +93,7 @@
     next(){this.index++;this.shown=0;this.wait=0;}
     skip(){this.index=this.lines.length;this.fade=.8;this.done=true;}
     render(g,t){
+      if(SCENES[this.id]==='morro')return this.renderMorro(g,t);
       const line=this.line;g.imageSmoothingEnabled=false;
       const hall=root.EaiAssets?.images['scenery:schoolTheaterOpening']||root.EaiAssets?.images['scenery:schoolTheater'],bg=image('teatro');
       if(hall){const w=hall.naturalWidth*270/hall.naturalHeight;g.drawImage(hall,240-w/2,0,w,270);}else if(bg)g.drawImage(bg,0,0,480,270);else R(g,0,0,480,270,'#241f36');
@@ -98,6 +116,24 @@
       if(this.fade>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,this.fade/.8)})`;g.fillRect(0,0,480,270);}
     }
   }
+  Cutscene.prototype.renderMorro=function(g,t){
+    const line=this.line,talking=who=>line.who===who&&this.index<this.lines.length;g.imageSmoothingEnabled=false;
+    if(!root.EaiAssets?.draw(g,'rooftop:sky',0,0,480,270))R(g,0,0,480,270,'#e8b08a');
+    // laje do topo com a faixa da gincana
+    R(g,0,196,480,74,'#c97a6a');R(g,0,190,480,8,'#9a948a');R(g,0,190,480,2,'#c8c1b4');
+    for(let x=14;x<480;x+=34){R(g,x,208,14,16,'#2f3b44');R(g,x,238,14,16,(x/34)%3<1?'#f3d98a':'#2f3b44');}
+    R(g,150,92,180,22,'#1c1820');R(g,152,94,176,18,'#e8bb40');T(g,'BATALHA DAS ESTRELAS',240,107,9,'#3b2a12','center');
+    R(g,160,114,2,76,'#6d675e');R(g,318,114,2,76,'#6d675e');
+    // troféu num pedestal no meio
+    R(g,224,170,32,20,'#7a6a58');R(g,224,170,32,3,'#a8957c');
+    const tr=image('trofeu'),ty=146+Math.sin(t*3)*1.5;if(tr)g.drawImage(tr,230,ty,20,24);
+    if(line.prize){g.fillStyle='rgba(255,236,170,.25)';g.beginPath();g.arc(240,158,30+Math.sin(t*6)*3,0,Math.PI*2);g.fill();}
+    for(const [id,x,idx] of KIDS){const pose=line.finale||line.cheer?(id==='luketa'?'dance':'idle'):'idle';root.EaiArt?.sprite(g,x,190-27*1.4,idx,talking(id)?t:t*.4,1,pose,1.4);}
+    for(const [who,x] of [['diretora',300],['bento',340]]){const on=talking(who);if(hasSprite(who))root.EaiArt?.sprite(g,x,190-27*1.5,{id:SPRITE[who]},on?t:t*.5,-1,castPose(who,line,on),1.5);}
+    if(line.cheer){for(let i=0;i<10;i++){const x=20+i*48+Math.sin(t*5+i)*4,y=150-((t*30+i*13)%40);T(g,i%2?'♪':'★',x,y,9,'#fff4c8','center');}}
+    if(this.index<this.lines.length)drawDialogue(g,line,this.shown,t);
+    if(this.fade>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,this.fade/.8)})`;g.fillRect(0,0,480,270);}
+  };
   const api={create:id=>new Cutscene(id),drawDialogue,portrait,SCRIPTS,NAMES,CHARS_PER_SECOND,AUTO_ADVANCE};
   if(typeof module!=='undefined')module.exports=api;root.EaiCutscene=api;
 })(typeof window!=='undefined'?window:globalThis);

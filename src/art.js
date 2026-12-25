@@ -104,8 +104,41 @@
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
     const l=LEVELS[index],gx=EaiEngine.LEVEL_WIDTH-120-camera;if(gx< -80||gx>480)return;
+    g.save();g.translate(0,finishBase-224); // no Topo do Morro a chegada fica na laje do topo
     rect(g,gx,161,5,63,'#5d684f');rect(g,gx+65,161,5,63,'#5d684f');rect(g,gx-3,153,77,14,l.color);text(g,'CHEGADA',gx+35,163,8,'#fff1be','center');
     for(let i=0;i<9;i++)rect(g,gx+4+i*7,170+(i%2)*5,7,5,i%2?'#f4e6bc':'#465b4b');
+    g.restore();
+  }
+  let finishBase=224;
+  // Topo do Morro: pipas no céu e fios entre as lajes (as casas são as próprias plataformas).
+  function morroForeground(g,camera,t){
+    const kites=[[300,60,'#e2493f'],[900,40,'#f2c240'],[1500,72,'#3f8fd2'],[2100,48,'#5fb35a'],[2700,64,'#e2493f'],[3300,36,'#9a6ae0'],[3900,58,'#f2c240'],[4500,30,'#3f8fd2']];
+    for(const [kx,ky,c] of kites){const x=kx-camera*.6+Math.sin(t*1.3+kx)*6,y=ky+Math.sin(t*1.7+kx)*4;if(x< -30||x>510)continue;
+      g.fillStyle=c;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+6,y);g.lineTo(x,y+8);g.lineTo(x-6,y);g.closePath();g.fill();rect(g,x-1,y-8,2,16,'#00000022');
+      g.strokeStyle='#ffffff88';g.lineWidth=1;g.beginPath();g.moveTo(x,y+8);g.quadraticCurveTo(x+10,y+30,x+4+Math.sin(t*2+kx)*3,y+48);g.stroke();
+      g.strokeStyle='#f4efe0aa';g.beginPath();g.moveTo(x,y+8);g.quadraticCurveTo(x-30,y+90,x-60,270);g.stroke();}
+    finishGate(g,3,camera);
+  }
+  const ROOF_COLORS=['#d9a77a','#e7c25a','#b9b2a6','#d98a5a','#c97a6a','#a9c08f','#e0b48a','#cfa6b8'];
+  // Casa do morro vista de frente: a laje de cima é o chão por onde se anda.
+  function roof(g,p,t){
+    const c=ROOF_COLORS[p.roof%ROOF_COLORS.length],bottom=270;
+    rect(g,p.x,p.y+8,p.w,bottom-p.y-8,c);rect(g,p.x,p.y+8,3,bottom-p.y-8,'#00000022');rect(g,p.x+p.w-3,p.y+8,3,bottom-p.y-8,'#00000033');
+    for(let y=p.y+22;y<bottom-8;y+=34)for(let x=p.x+14;x<p.x+p.w-22;x+=34){const lit=((x*7+y*3+p.roof)%5)===0;
+      rect(g,x-1,y-1,16,18,'#5b4636');rect(g,x,y,14,16,lit?'#f3d98a':'#2f3b44');if(!lit){rect(g,x,y+7,14,1,'#5b4636');rect(g,x+7,y,1,16,'#5b4636');}else rect(g,x+2,y,4,16,'#d98a5a');}
+    // laje de concreto com ferros aparecendo nas pontas
+    rect(g,p.x-2,p.y,p.w+4,8,'#9a948a');rect(g,p.x-2,p.y,p.w+4,2,'#c8c1b4');rect(g,p.x-2,p.y+7,p.w+4,1,'#6d675e');
+    for(const x of [p.x+2,p.x+6,p.x+p.w-4,p.x+p.w-8])rect(g,x,p.y-5,1,5,'#8a5a3a');
+    if(p.roof%3===1){const x=p.x+p.w-46;rect(g,x,p.y-18,26,18,'#2f6fa0');rect(g,x,p.y-18,26,3,'#5fa3d0');rect(g,x+2,p.y-21,22,3,'#25587f');rect(g,x+4,p.y-4,4,4,'#25587f');}
+    if(p.roof%3===2){const x=p.x+30;rect(g,x,p.y-34,2,34,'#6d675e');for(const [w,y] of [[18,30],[14,24],[10,18]])rect(g,x-w/2+1,p.y-y,w,2,'#6d675e');}
+    if(p.roof%4===0&&p.w>260){const x0=p.x+p.w*.55,x1=x0+70;rect(g,x0,p.y-26,2,26,'#7a6a58');rect(g,x1,p.y-26,2,26,'#7a6a58');g.strokeStyle='#e8e2d4';g.lineWidth=1;g.beginPath();g.moveTo(x0+1,p.y-24);g.lineTo(x1+1,p.y-24);g.stroke();
+      ['#e2493f','#3f8fd2','#f2c240','#ffffff'].forEach((cl,i)=>rect(g,x0+8+i*15,p.y-23,9,11+Math.sin(t*3+i)*1,cl));}
+  }
+  // Laje extra (puxadinho) apoiada em dois pilares até a casa de baixo.
+  function morroLedge(g,p,plats){
+    const below=plats.filter(s=>s.roof!==undefined&&p.x+p.w/2>=s.x&&p.x+p.w/2<=s.x+s.w&&s.y>p.y).sort((a,b)=>a.y-b.y)[0],base=below?below.y:270;
+    for(const x of [p.x+6,p.x+p.w-10])rect(g,x,p.y+10,4,base-p.y-10,'#8f887d');
+    rect(g,p.x-2,p.y,p.w+4,10,'#a9a296');rect(g,p.x-2,p.y,p.w+4,2,'#d2cbbe');rect(g,p.x-2,p.y+9,p.w+4,1,'#6d675e');
   }
   function sprite(g,x,y,char=0,frame=0,dir=1,pose='idle',scale=1){
     const c=typeof char==='number'?CHARACTERS[char]:char;
@@ -185,10 +218,10 @@
   function render(g,world,t=0,menu=false,index=0){
     g.imageSmoothingEnabled=!!window.EaiAssets?.config.smooth;const cam=world?world.camera:menu?260:0;index=world?world.level.index:index;
     if(world&&index===1&&world.schoolStage!=='yard'){schoolArena(g,world,t);return;}
-    sky(g,index,cam,t);foreground(g,index,cam,t);
+    finishBase=world?.level.finishY||224;sky(g,index,cam,t);if(world?.level.morro)morroForeground(g,cam,t);else foreground(g,index,cam,t);
     g.save();g.translate(-Math.floor(cam),0);
     const plats=world?world.level.platforms:EaiEngine.createLevel(index).platforms;
-    for(const p of plats){if(p.x+p.w<cam||p.x>cam+480)continue;if(p.zone&&p.zone!=='corredor'&&window.EaiAssets?.images[p.zone==='refeitorio'?'scenery:schoolCafeteria':'scenery:schoolCourt'])continue;const tileId=p.h>20?'ground':'platform',themed=window.EaiAssets?.images[LEVELS[index].theme+':'+tileId]?LEVELS[index].theme+':'+tileId:tileId;if(window.EaiAssets?.tile(g,themed,p.x,p.y,p.w,p.h,p.h>20?24:20)){if(p.h<=20&&p.y>160&&p.w<100)crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);continue;}if(p.h>20){rect(g,p.x,p.y,p.w,p.h,'#6e7058');rect(g,p.x,p.y,p.w,4,'#c6bb91');rect(g,p.x,p.y+4,p.w,3,'#9d9a74');for(let i=Math.floor(p.x/24)*24;i<p.x+p.w;i+=24){rect(g,Math.max(i,p.x),p.y+14,Math.min(22,p.x+p.w-Math.max(i,p.x)),1,'#8c8a67');rect(g,i+11,p.y+8,1,7,'#92916c');rect(g,i+7,p.y+30,14,2,'#5e6750');}}
+    for(const p of plats){if(p.x+p.w<cam||p.x>cam+480)continue;if(world?.level.morro){if(p.roof!==undefined)roof(g,p,t);else morroLedge(g,p,plats);continue;}if(p.zone&&p.zone!=='corredor'&&window.EaiAssets?.images[p.zone==='refeitorio'?'scenery:schoolCafeteria':'scenery:schoolCourt'])continue;const tileId=p.h>20?'ground':'platform',themed=window.EaiAssets?.images[LEVELS[index].theme+':'+tileId]?LEVELS[index].theme+':'+tileId:tileId;if(window.EaiAssets?.tile(g,themed,p.x,p.y,p.w,p.h,p.h>20?24:20)){if(p.h<=20&&p.y>160&&p.w<100)crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);continue;}if(p.h>20){rect(g,p.x,p.y,p.w,p.h,'#6e7058');rect(g,p.x,p.y,p.w,4,'#c6bb91');rect(g,p.x,p.y+4,p.w,3,'#9d9a74');for(let i=Math.floor(p.x/24)*24;i<p.x+p.w;i+=24){rect(g,Math.max(i,p.x),p.y+14,Math.min(22,p.x+p.w-Math.max(i,p.x)),1,'#8c8a67');rect(g,i+11,p.y+8,1,7,'#92916c');rect(g,i+7,p.y+30,14,2,'#5e6750');}}
       else{rect(g,p.x,p.y,p.w,p.h,'#8b714e');rect(g,p.x-2,p.y,p.w+4,3,'#cfb077');rect(g,p.x+3,p.y+5,p.w-6,2,'#b4925c');for(let i=p.x+8;i<p.x+p.w;i+=20)rect(g,i,p.y+3,2,9,'#625941');if(p.y>160&&p.w<100){crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);}}
     }
     if(world){

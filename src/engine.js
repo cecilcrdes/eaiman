@@ -25,7 +25,7 @@
     {name:'O Mercado',area:'FEIRINHA DA COMUNIDADE',boss:'Seu Maneco',team:'Turma da Rua de Baixo',color:'#d66a48',sky:'#a8cbc0',light:'#f3d989',theme:'market',rescue:1,story:'Atravesse a longa rua da comunidade. Pegue o badoque na laje, explore o esgoto secreto, passe pelo Sacolão e vença Teca, Neymar e Seu Maneco para resgatar Tuca.'},
     {name:'Escola Pública',area:'TERRITÓRIO DAS VALESKAS',boss:'Juju',team:'As Valeskas',color:'#df7297',sky:'#e0bb9a',light:'#f5d78f',theme:'school',rescue:2,story:'Jana está na Escola Pública, território das Valeskas. Atravesse o corredor, o refeitório e a quadra recolhendo bandeiras, enfrente Michelly numa batalha de dança na sala de aula e Juju no teatro para libertá-la.'},
     {name:'O Campinho',area:'BOLA NO PÉ, OLHO NAS PISTAS',boss:'Talinho',team:'Os Craques',color:'#5d9cba',sky:'#9cc8cd',light:'#f6e4a8',theme:'field',rescue:3,story:'Lea está no campinho da Pocinha. Enfrente os Craques e Talinho para reunir os quatro Canários.'},
-    {name:'Topo do Morro',area:'A ÚLTIMA ESTRELA',boss:'Vadinho',team:'Equipe do Topo',color:'#a38abe',sky:'#8c9cae',light:'#ecc58f',theme:'rooftop',rescue:null,story:'A Batalha das Estrelas termina lá em cima. Reúna as últimas bandeiras e conquiste o morro com a sua equipe.'}
+    {name:'Topo do Morro',area:'A ÚLTIMA ESTRELA',boss:'Vadinho',team:'Equipe do Topo',color:'#a38abe',sky:'#8c9cae',light:'#ecc58f',theme:'rooftop',rescue:null,story:'A Batalha das Estrelas termina lá em cima. Suba o morro pulando de laje em laje, cuidado com os vãos entre as casas, junte as últimas 10 bandeiras e vença Vadinho no topo para conquistar a Estrela.'}
   ];
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -44,7 +44,30 @@
   const BASE_CANS=[120,210,245,355,390,580,620,700,850,945,980,1070,1105,1225,1260,1370,1440,1500,1600,1690,1730,1810,1850,1970,2040];
   const mirror=(x,w=0)=>LEVEL_WIDTH-(x+w);
   const SCHOOL_ZONES=[{id:'corredor',x:0,w:1600},{id:'refeitorio',x:1600,w:1600},{id:'quadra',x:3200,w:1600}];
+  // Topo do Morro: subida pelas lajes das casas. Cada laje é [x, largura, altura do piso]; entre elas, vãos.
+  // A subida vai do chão (224) até a laje do topo (122), onde está o Vadinho e a chegada.
+  const MORRO_ROOFS=[[0,420,224],[468,300,210],[820,260,196],[1124,320,184],[1500,240,198],[1788,300,180],[2144,260,166],
+    [2452,400,174],[2904,300,160],[3260,260,148],[3568,280,158],[3892,300,138],[4244,556,122]];
+  function createMorro(){
+    const platforms=MORRO_ROOFS.map(([x,w,y],i)=>({x,y,w,h:270-y+10,roof:i}));
+    const items=[],enemies=[],hooks=[];
+    MORRO_ROOFS.forEach(([x,w,y],i)=>{
+      if(i>0&&i<12){const lx=Math.round(x+w*.35);platforms.push({x:lx,y:y-52,w:70,h:12});
+        if(i<=10)items.push({type:'flag',x:lx+29,y:y-52-25,w:12,h:25,taken:false});}
+      for(let k=1;k<=3;k++)items.push({type:'can',x:Math.round(x+w*k/4),y:y-16,w:8,h:12,id:'m'+i+'-'+k,taken:false});
+      if([3,7,10].includes(i))items.push({type:'juice',x:x+w-40,y:y-17,w:9,h:16,taken:false});
+      if(i>=1&&i<=10)enemies.push({x:x+w/2,y:y-26,w:16,h:26,origin:x+w/2,dir:i%2?1:-1,hp:3,hit:0,shoot:2+(i%5)*.4,boss:false});
+    });
+    // Ganchos sobre os primeiros vãos (Jana se pendura, Lea se balança) com latinhas bônus acima.
+    for(const i of [0,1,3]){const [x,w,y]=MORRO_ROOFS[i],next=MORRO_ROOFS[i+1],hx=Math.round((x+w+next[0])/2),hy=Math.min(y,next[2])-118;
+      hooks.push({x:hx,y:hy});for(const dx of [-16,0,16])items.push({type:'can',x:hx+dx-4,y:hy-40,w:8,h:12,id:'hook-m'+hx+dx,taken:false,bonus:true});}
+    items.push({type:'special',x:250,y:204,w:16,h:16,taken:false});
+    const top=MORRO_ROOFS[MORRO_ROOFS.length-1];
+    enemies.push({x:LEVEL_WIDTH-220,y:top[2]-44,w:27,h:44,origin:LEVEL_WIDTH-220,dir:-1,hp:14,maxHp:14,hit:0,shoot:1.4,boss:true});
+    return {index:3,width:LEVEL_WIDTH,platforms,items,enemies,hooks,flagTotal:FLAG_TOTAL,checkpointX:2470,finishX:LEVEL_WIDTH-110,finishY:top[2],schoolDoorX:LEVEL_WIDTH-100,morro:true};
+  }
   function createLevel(index){
+    if(index===3)return createMorro();
     const platforms=[];
     // A Escola é coberta: chão contínuo dividido em corredor, refeitório e quadra (estes dois têm piso próprio na arte).
     if(index===1)SCHOOL_ZONES.forEach(z=>platforms.push({x:z.x,y:224,w:z.w,h:70,zone:z.id}));
@@ -168,7 +191,7 @@
       }
       p.inv=Math.max(0,p.inv-dt);p.shoot-=dt;
     }
-    retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}Object.assign(p,{x:this.level.checkpointX+10,y:140,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
+    retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}const below=this.level.platforms.filter(s=>s.h>20&&this.level.checkpointX+10>=s.x&&this.level.checkpointX+10<=s.x+s.w).sort((a,b)=>a.y-b.y)[0];Object.assign(p,{x:this.level.checkpointX+10,y:(below?below.y:224)-p.h-20,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
   }
   const api={CHARACTERS,WEAPONS,playerShot,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
   if(typeof module!=='undefined')module.exports=api;root.EaiEngine=api;

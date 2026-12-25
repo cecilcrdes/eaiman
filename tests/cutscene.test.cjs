@@ -13,3 +13,8 @@ test('advance completes the line, then moves on; skip ends it',()=>{
  let n=0;while(!c.done&&n++<100000)c.step(1/30,{});assert.ok(c.done,'plays to the end on its own');
  const d=C.create('abertura');d.skip();assert.ok(d.done);
 });
+test('final cutscene on the morro reveals the prize and ends with Bento',()=>{
+ const lines=C.SCRIPTS.final;assert.ok(lines.some(l=>l.prize));assert.equal(lines.at(-1).who,'bento');
+ for(const who of ['luketa','tuca','jana','lea'])assert.ok(lines.some(l=>l.who===who),who);
+ const c=C.create('final');let n=0;while(!c.done&&n++<100000)c.step(1/30,{});assert.ok(c.done);
+});

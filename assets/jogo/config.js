@@ -34,7 +34,8 @@ window.EaiAssetConfig = {
     // Campinho: montado por tools/build-campinho.py com as peças de assets/cenarios/campinho*.png.
     field: {sky:'cenarios/campinho-ceu.png',street:'cenarios/campinho-rua.png',ground:'cenarios/campinho-chao.png',platform:'cenarios/campinho-plataforma.png',bakedGate:false,rival:'inimigos/field-rival-sheet.png',boss:'inimigos/field-boss-sheet.png',flag:'objetos/bandeira-field.png'},
     school: {sky:'cenarios/school-ceu.png',street:'cenarios/school-rua.png',rival:'inimigos/school-rival-sheet.png',boss:'inimigos/school-boss-sheet.png',flag:'objetos/bandeira-school.png'},
-    rooftop: {sky:'cenarios/rooftop-ceu.png',street:'cenarios/rooftop-rua.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
+    // Topo do Morro: céu com o morro ao fundo (tools/build-morro.py); as casas/lajes são desenhadas pelo jogo.
+    rooftop: {sky:'cenarios/morro-ceu.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
 };
