@@ -89,3 +89,15 @@ test('magnet pulls nearby cans to the player over a few frames instead of grabbi
   for(let i=0;i<60&&!can.taken;i++)w.step(1/60,{});assert.ok(can.taken,'reaches the player');
   const far={type:'can',x:600,y:200,w:8,h:12,id:'f',taken:false};const w2=new World(2,0,{magnet:1});w2.level.items=[far];Object.assign(w2.player,{x:300,y:197});w2.step(1/60,{});assert.ok(!far.pull,'far cans stay');
 });
+test('colored cans: value grows with difficulty and the layout changes between runs but stays on the platforms',()=>{
+  const {CAN_COLORS,createLevel}=require('../src/engine.js');assert.deepEqual(CAN_COLORS.map(c=>c[1]),[5,10,15,20]);
+  for(const level of [1,2,3]){
+    const a=createLevel(level,11),b=createLevel(level,99);
+    const cansA=a.items.filter(i=>i.type==='can'),cansB=b.items.filter(i=>i.type==='can');
+    assert.ok(cansA.every(c=>[5,10,15,20].includes(c.value)));
+    assert.ok(cansA.some((c,i)=>c.x!==cansB[i].x),'positions vary with the seed');
+    for(const c of cansA.filter(c=>c.bonus))assert.equal(c.value,20,'hook bonus cans are blue');
+    const ground=cansA.filter(c=>a.platforms.some(p=>p.h>20&&Math.abs(p.y-(c.y+16))<3));assert.ok(ground.every(c=>c.value===5),'floor cans are red');
+  }
+  const w=new World(2,0,{});const can=w.level.items.find(i=>i.type==='can'&&i.value===10)||w.level.items.find(i=>i.type==='can');Object.assign(w.player,{x:can.x-4,y:can.y-10});const before=w.cans;w.step(1/60,{});assert.equal(w.cans-before,can.value);
+});

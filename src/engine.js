@@ -74,7 +74,25 @@
     enemies.push({x:LEVEL_WIDTH-220,y:top[2]-44,w:27,h:44,origin:LEVEL_WIDTH-220,dir:-1,hp:14,maxHp:14,hit:0,shoot:1.4,boss:true});
     return {index:3,width:LEVEL_WIDTH,platforms,items,enemies,hooks,flagTotal:FLAG_TOTAL,checkpointX:2470,finishX:LEVEL_WIDTH-110,finishY:top[2],schoolDoorX:LEVEL_WIDTH-100,morro:true};
   }
-  function createLevel(index){
+  // Latinhas coloridas: quanto mais difícil de pegar, mais vale. A cada vez que a fase começa,
+  // as latinhas mudam um pouco de lugar (sem sair da laje/plataforma onde estão) e podem trocar de cor.
+  const CAN_COLORS=[['vermelha',5],['rosa',10],['verde',15],['azul',20]];
+  function rng(seed){let s=(seed*2654435761)>>>0||1;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return ((s>>>0)%100000)/100000;};}
+  function canTier(height,bonus){if(bonus)return 3;return height<=6?0:height<=60?1:height<=110?2:3;}
+  function setCan(item,tier){const [color,value]=CAN_COLORS[tier];item.color=color;item.value=value;item.tier=tier;return item;}
+  function arrangeCans(level,seed){
+    const random=rng(seed),grounds=level.platforms.filter(p=>p.h>20);
+    const groundAt=x=>grounds.filter(p=>x>=p.x&&x<=p.x+p.w).sort((a,b)=>b.y-a.y)[0];
+    for(const it of level.items){if(it.type!=='can')continue;
+      const support=level.platforms.filter(p=>Math.abs(p.y-(it.y+16))<3&&it.x+4>=p.x&&it.x+4<=p.x+p.w)[0];
+      if(support&&!it.bonus){const room=Math.min(34,support.w/2-10);if(room>2)it.x=Math.max(support.x+3,Math.min(support.x+support.w-11,Math.round(it.x+(random()*2-1)*room)));}
+      const ground=groundAt(it.x+4),height=(ground?ground.y:224)-(it.y+16);
+      let tier=canTier(height,it.bonus);if(tier>0&&!it.bonus&&random()<.2)tier--; // às vezes uma mais barata no lugar difícil
+      setCan(it,tier);}
+    return level;
+  }
+  function createLevel(index,seed=Math.floor(Math.random()*1e9)){return arrangeCans(buildLevel(index),seed);}
+  function buildLevel(index){
     if(index===3)return createMorro();
     const platforms=[];
     // A Escola é coberta: chão contínuo dividido em corredor, refeitório e quadra (estes dois têm piso próprio na arte).
@@ -107,8 +125,10 @@
     event(type,data={}){this.events.push({type,...data});}
     hit(amount=1){const p=this.player;if(p.inv>0||this.status!=='playing')return;p.hp-=amount;p.inv=1.4;p.vy=-155;p.vx=-p.dir*80;this.event('hurt');if(p.hp<=0){p.hp=0;this.status='dead';this.event('dead');}}
     burst(x,y,color,count=8){for(let i=0;i<count;i++)this.particles.push({x,y,vx:(Math.random()-.5)*100,vy:-Math.random()*100,life:.5+Math.random()*.3,color});}
-    strike(e,damage){if(e.hit>0||e.hp<=0)return;e.hp-=damage;e.hit=.22;this.burst(e.x+e.w/2,e.y+10,e.boss?'#f8ce54':'#e5a36e');this.event('enemyHit');if(e.hp<=0){this.cans+=e.boss?10:2;this.event('enemyDown');if(e.boss){this.bossDefeated=true;this.event('bossDown');}}}
+    popup(x,y,text,color){(this.popups||(this.popups=[])).push({x,y,text,color,t:0});}
+    strike(e,damage){if(e.hit>0||e.hp<=0)return;e.hp-=damage;e.hit=.22;this.burst(e.x+e.w/2,e.y+10,e.boss?'#f8ce54':'#e5a36e');this.event('enemyHit');if(e.hp<=0){this.cans+=e.boss?50:5;this.event('enemyDown');if(e.boss){this.bossDefeated=true;this.event('bossDown');}}}
     step(dt,input={}){
+      if(this.popups)this.popups=this.popups.filter(p=>(p.t+=dt)<.9);
       if(this.status!=='playing')return;dt=Math.min(dt,1/30);this.time+=dt;
       if(this.level.index===1&&this.schoolStage!=='yard'){this.stepSchool(dt,input);this.prev={...input};return;}
       const p=this.player,c=this.character;const press=k=>input[k]&&!this.prev[k];this.aim=input.aim||null;
@@ -145,7 +165,7 @@
       if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
       for(const item of this.level.items){if(item.taken)continue;let range=5;if(item.type==='can'&&this.upgrades.magnet)magnetPull(item,p,dt);
         if(overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},item)){
-          item.taken=true;if(item.type==='can'){this.cans++;this.event('can');}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
+          item.taken=true;if(item.type==='can'){const v=item.value||5;this.cans+=v;this.event('can',{value:v,color:item.color});this.popup(item.x+4,item.y,'+'+v,item.color);}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
         }
       }
       for(const e of this.level.enemies){if(e.hp<=0)continue;e.hit=Math.max(0,e.hit-dt);
@@ -201,6 +221,6 @@
     }
     retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}const below=this.level.platforms.filter(s=>s.h>20&&this.level.checkpointX+10>=s.x&&this.level.checkpointX+10<=s.x+s.w).sort((a,b)=>a.y-b.y)[0];Object.assign(p,{x:this.level.checkpointX+10,y:(below?below.y:224)-p.h-20,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
   }
-  const api={CHARACTERS,WEAPONS,playerShot,magnetPull,MAGNET_RADIUS,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
+  const api={CHARACTERS,WEAPONS,CAN_COLORS,canTier,setCan,rng,playerShot,magnetPull,MAGNET_RADIUS,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
   if(typeof module!=='undefined')module.exports=api;root.EaiEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

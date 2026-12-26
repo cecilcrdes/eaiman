@@ -99,7 +99,22 @@
     setCheckpoint(persist=true){this.checkpointData=this.snapshot();this.checkpoint=true;if(persist)this.event('marketCheckpoint',{checkpoint:this.checkpointData});}
     restore(data){this.slingshot=data.slingshot;this.collected=new Set(data.collected);this.flags=flagIds.filter(id=>this.collected.has(id)).length;this.cans=data.cans;this.redFlag=data.redFlag;this.time=data.time;this.sceneCache={};this.status='playing';this.enter(data.scene);this.player.hp=this.player.maxHp;this.player.inv=1.5;}
     retryCheckpoint(){if(!this.checkpointData)return false;this.restore(this.checkpointData);return true;}
-    enter(scene,returning=false){
+    enter(scene,returning=false){this.enterScene(scene,returning);this.arrangeCans();}
+    // Latinhas coloridas do Mercado: o valor segue a dificuldade (altura, esconderijo, esgoto) e o lugar
+    // varia um pouco a cada vez que a fase começa (this.canSeed é sorteado ao criar o mundo).
+    arrangeCans(){
+      if(this.canSeed===undefined)this.canSeed=Math.floor(Math.random()*1e9);
+      for(const it of this.level.items){if(it.type!=='can'||it.value)continue;
+        const id=String(it.id),r=E.rng(this.canSeed+[...id].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7));let tier;
+        if(id.startsWith('street-secret-quarto')||id.startsWith('street-secret-beco'))tier=2;
+        else if(id.startsWith('street-secret-'))tier=3;
+        else if(id.startsWith('sewer-'))tier=it.y<400?2:1;
+        else if(id.startsWith('cart-'))tier=r()<.3?1:0;
+        else{const h=STREET_GROUND-(it.y+15);tier=E.canTier(h,false);if(h<=6)it.x=Math.max(20,Math.min(STREET_WIDTH-20,Math.round(it.x+(r()*2-1)*40)));}
+        if(tier>0&&r()<.2)tier--;
+        E.setCan(it,tier);}
+    }
+    enterScene(scene,returning=false){
       const previous=this.scene;
       if(this.level&&['street','sewer'].includes(previous))this.sceneCache[previous]={level:this.level,bags:this.bags};
       this.scene=scene;this.stageTime=0;this.camera=0;this.cameraY=0;this.shots=[];this.particles=[];this.hazards=[];this.explosions=[];this.supports=[];this.prev={};this.transitionTimer=0;this.nextHazard=1.4;this.lastHint=-10;this.bossDefeated=false;
@@ -194,10 +209,10 @@
       if(e.kind==='maneco'&&source==='explosion')e.exposed=6;
       e.hp=Math.max(0,e.hp-damage);e.hit=.18;this.burst(e.x+e.w/2,e.y+12,'#efc16c');this.event('enemyHit');
       if(e.hp>0)return;
-      if(!e.boss){this.cans+=2;this.event('enemyDown');return;}
+      if(!e.boss){this.cans+=10;this.event('enemyDown');return;}
       this.transitionTimer=1.4;
       if(e.kind==='teca')this.award('mariana');
-      if(e.kind==='maneco'){this.award('maneco');this.cans+=20;this.redFlag=true;this.bossDefeated=true;this.event('hint',{text:'Grande bandeira vermelha conquistada! +20 latinhas. A garagem está abrindo…'});}
+      if(e.kind==='maneco'){this.award('maneco');this.cans+=100;this.redFlag=true;this.bossDefeated=true;this.event('hint',{text:'Grande bandeira vermelha conquistada! +100 latinhas. A garagem está abrindo…'});}
     }
     explode(bag){
       if(bag.exploded)return;bag.exploded=true;const x=bag.x+10,y=bag.y+10;
@@ -227,7 +242,7 @@
         it.taken=true;this.collected.add(it.id);
         if(it.type==='slingshot'){this.slingshot=true;const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
         if(it.type==='flag'){this.flags=flagIds.filter(id=>this.collected.has(id)).length;this.event('flag');if(this.flags===FLAG_TOTAL)this.award('flags');}
-        if(it.type==='can'){this.cans++;this.event('can');}
+        if(it.type==='can'){const v=it.value||5;this.cans+=v;this.event('can',{value:v,color:it.color});this.popup(it.x+4,it.y,'+'+v,it.color);}
         if(it.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}
         this.burst(it.x,it.y,'#e9ce76');
       }
@@ -328,6 +343,7 @@
       if(this.scene==='unloading'&&this.stageTime>=22&&p.x>390){this.enter('garage');this.setCheckpoint(true);}
     }
     step(dt,input={}){
+      if(this.popups)this.popups=this.popups.filter(p=>(p.t+=dt)<.9);
       if(this.status!=='playing')return;dt=Math.min(dt,1/30);this.time+=dt;this.stageTime+=dt;
       const p=this.player;p.inv=Math.max(0,p.inv-dt);p.shoot=Math.max(0,p.shoot-dt);p.slide-=dt;p.slideCooldown-=dt;this.aim=input.aim||null;
       if(this.scene==='rescue'){

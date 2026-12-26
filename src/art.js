@@ -101,6 +101,9 @@
     g.strokeStyle=active?'#ffe58a':'#c9c2ad';g.lineWidth=2;g.beginPath();g.arc(h.x,h.y,3.5,0,Math.PI*2);g.stroke();
     if(active&&Math.floor(t*3)%2){g.strokeStyle='#ffe58a66';g.lineWidth=1;g.beginPath();g.arc(h.x,h.y,7,0,Math.PI*2);g.stroke();}
   }
+  // "+10" subindo de onde a latinha foi pega, na cor dela.
+  const POPUP_COLORS={vermelha:'#ff8a7a',rosa:'#ffa6d2',verde:'#9be89a',azul:'#9cc8ff'};
+  function canPopups(g,popups){for(const p of popups||[]){g.globalAlpha=Math.max(0,1-p.t/.9);text(g,p.text,p.x,p.y-4-p.t*22,7,POPUP_COLORS[p.color]||'#fff2b0','center');g.globalAlpha=1;}}
   function finishGate(g,index,camera){
     if(index===1)return; // a Escola termina na porta da sala, não numa chegada
     const l=LEVELS[index],gx=EaiEngine.LEVEL_WIDTH-120-camera;if(gx< -80||gx>480)return;
@@ -225,7 +228,8 @@
       else{rect(g,p.x,p.y,p.w,p.h,'#8b714e');rect(g,p.x-2,p.y,p.w+4,3,'#cfb077');rect(g,p.x+3,p.y+5,p.w-6,2,'#b4925c');for(let i=p.x+8;i<p.x+p.w;i+=20)rect(g,i,p.y+3,2,9,'#625941');if(p.y>160&&p.w<100){crate(g,p.x+4,p.y+12,Math.min(p.w-8,40),224-p.y-12);}}
     }
     if(world){
-      for(const item of world.level.items){if(item.taken)continue;const y=item.pull?item.y:item.y+Math.sin(t*3+item.x)*2;if(item.pull){g.fillStyle='rgba(255,236,150,.55)';for(let k=1;k<4;k++)rect(g,item.x+item.w/2-1-k*2*(world.player.x>item.x?1:-1),item.y+item.h/2-1,2,2,'#fff2b0');}if(window.EaiAssets?.draw(g,item.type==='flag'?LEVELS[index].theme+':flag':item.type,item.x,y,item.type==='flag'?16:item.w,item.type==='flag'?28:item.h))continue;if(item.type==='can'){rect(g,item.x,y,7,11,'#92ba8b');rect(g,item.x,y,7,2,'#f4e7be');rect(g,item.x+2,y+3,3,5,'#d7e2b0');rect(g,item.x,y+10,7,1,'#dae2ba');}else if(item.type==='flag'){rect(g,item.x,y,2,25,'#ebe1b2');rect(g,item.x+2,y+1,13,10,LEVELS[index].color);rect(g,item.x+4,y+3,4,4,'#f9dc7b');}else{rect(g,item.x+2,y,5,3,'#d8dcaf');rect(g,item.x,y+3,9,12,'#dba452');rect(g,item.x+2,y+5,5,5,'#f8d97b');}}
+      for(const item of world.level.items){if(item.taken)continue;const y=item.pull?item.y:item.y+Math.sin(t*3+item.x)*2;if(item.pull){g.fillStyle='rgba(255,236,150,.55)';for(let k=1;k<4;k++)rect(g,item.x+item.w/2-1-k*2*(world.player.x>item.x?1:-1),item.y+item.h/2-1,2,2,'#fff2b0');}if(window.EaiAssets?.draw(g,item.type==='flag'?LEVELS[index].theme+':flag':item.type==='can'&&item.color?'can-'+item.color:item.type,item.x,y,item.type==='flag'?16:item.w,item.type==='flag'?28:item.h))continue;if(item.type==='can'){rect(g,item.x,y,7,11,'#92ba8b');rect(g,item.x,y,7,2,'#f4e7be');rect(g,item.x+2,y+3,3,5,'#d7e2b0');rect(g,item.x,y+10,7,1,'#dae2ba');}else if(item.type==='flag'){rect(g,item.x,y,2,25,'#ebe1b2');rect(g,item.x+2,y+1,13,10,LEVELS[index].color);rect(g,item.x+4,y+3,4,4,'#f9dc7b');}else{rect(g,item.x+2,y,5,3,'#d8dcaf');rect(g,item.x,y+3,9,12,'#dba452');rect(g,item.x+2,y+5,5,5,'#f8d97b');}}
+      canPopups(g,world.popups);
       if(world.checkpoint){const cx=world.level.checkpointX;rect(g,cx,199,2,25,'#e7dabc');rect(g,cx+2,199,13,9,'#b8d383');}
       for(const e of world.level.enemies)if(e.hp>0)enemy(g,e,index,t);
       if(world.level.hooks)for(const h of world.level.hooks)if(h.x>cam-20&&h.x<cam+500)hook(g,h,t,world.character.id==='jana'||world.character.id==='lea');
@@ -239,5 +243,5 @@
     // Juca watches the market from the wall.
     if(index===0&&!window.EaiAssets?.draw(g,'cat',621-cam,148,24,24)){const x=625-cam;rect(g,x,156,14,8,'#e9ebd1');rect(g,x+10,150,7,9,'#e9ebd1');rect(g,x+10,148,2,4,'#e9ebd1');rect(g,x+15,148,2,4,'#e9ebd1');rect(g,x+15,153,1,1,'#557866');rect(g,x+2,162,2,6,'#e9ebd1');rect(g,x+10,162,2,6,'#e9ebd1');rect(g,x-4,153,3,8,'#e9ebd1');}
   }
-  window.EaiArt={render,sprite,sky,foreground,enemy,crate,rect,text,weaponShot};
+  window.EaiArt={render,sprite,sky,foreground,enemy,crate,rect,text,weaponShot,canPopups};
 })();
