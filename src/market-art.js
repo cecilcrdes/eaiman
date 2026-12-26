@@ -214,8 +214,9 @@
     for(const it of w.level.items){if(it.taken)continue;const y=it.pull?it.y:it.y+Math.sin(t*3+it.x)*2;if(it.pull)for(let k=1;k<4;k++)R(g,it.x+it.w/2-1-k*2*(w.player.x>it.x?1:-1),it.y+it.h/2-1,2,2,'#fff2b0');
       if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();if(!(w.character.weapon&&w.character.weapon!=='badogue'&&EaiAssets.draw(g,'weapon:'+w.character.weapon,it.x-2,y-6,20,20)))obj(g,'slingshot',it.x-4,y-8,24,26);}
       else if(it.type==='flag')EaiAssets.draw(g,'market:flag',it.x-4,y,24,28);
-      else EaiAssets.draw(g,it.type,it.x,y,it.w,it.h);
+      else EaiAssets.draw(g,it.type==='can'&&it.color?'can-'+it.color:it.type,it.x,y,it.w,it.h);
     }
+    EaiArt.canPopups(g,w.popups);
     for(const b of w.bags)if(!b.exploded)obj(g,'trash',b.x-2,b.y-8,25,28);
     if(w.scene==='cart'){
       for(const o of w.cartObstacles)if(!o.hit)box(g,o.x,[112,162,212][o.lane],o.w,o.h);
