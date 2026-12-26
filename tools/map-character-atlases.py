@@ -95,20 +95,21 @@ NEW_SHEETS = {
         'punch':[18,19,22],'slide':[20,20],'jump':[13]},
         'extra':{
             'badogue':('luketabadogue.png',{'shoot':[5,7,12,13],'sling':[4,8,12,13],'aim':[8,9,10,11],'runshoot':[18,19,20,21]}),
+            'cimabaixo':('luketa2.png',{'up':[0,1,2,3,4,5],'uprun':[6,7,8,9,10,11],'down':[12,13,14,15,16,17],'downrun':[18,19,20,21,22,23]}),
             'danca':('luketa-dança.png',{'dance':[2,3,4,5,8,9,10,11,15,16,17,18],'win':[19,21,23,7],'lose':[1,0]})}},
     'tuca': {'file':'tuca1.png','poses':{
         'idle':[2,3,4],'guard':[0,1],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'jump':[19],'slide':[21,21],'punch':[22,23]},
-        'extra':{'peao':('tucapeao.png',{'shoot':[5,6,7,8,9],'sling':[16,17],'spin':[13,14,15],'wind':[0,1,2]})}},
+        'extra':{'cimabaixo':('tuca2.png',{'up':[0,1,2,3,4,5],'uprun':[6,7,8,9,10,11],'down':[12,13,14,15,16,17],'downrun':[18,19,20,21,22,23]}),'peao':('tucapeao.png',{'shoot':[5,6,7,8,9],'sling':[16,17],'spin':[13,14,15],'wind':[0,1,2]})}},
     'jana': {'file':'jana.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'slide':[21,21],'jump':[20],'punch':[18,22,23]},
-        'extra':{'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
+        'extra':{'cimabaixo':('jana2.png',{'up':[0,1,2,3,4,5],'uprun':[6,7,8,9,10,11],'down':[12,13,14,15,16,17],'downrun':[18,19,20,21,22,23]}),'ataque':('janaataque.png',{'throw':[7,8,9,10],'pickup':[1,2,3,4]}),
                  'mola':('jana-molamaluca.png',{'shoot':[12,13,22],'sling':[14,15],'hang':[7],'spring':[2,3]})}},
     'lea': {'file':'lea1.png','poses':{
         'idle':[0,1,2],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],
         'jump':[19],'slide':[21,21],'punch':[22,23]},
-        'extra':{'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,(13,1.12)],'spin':[4,5]}),
+        'extra':{'cimabaixo':('lea2.png',{'up':[0,1,2,3,4,5],'uprun':[6,7,8,9,10,11],'down':[12,13,14,15,16,17],'downrun':[18,19,20,21,22,23]}),'ioio':('lea-ioio.png',{'shoot':[1,6,15],'sling':[3,9],'trick':[12,(13,1.12)],'spin':[4,5]}),
                  'balanco':('lea-ioio-balanço.png',{'hang':[(13,1.08),(14,1.15),(15,1.15),(16,1.15),(15,1.15),(14,1.15)],'swing':[0,1,2]})}},
     'michelly': {'file':'michelly.png','poses':{
         'idle':[0,1,2,3],'walk':[4,5,6,7,8,9],'run':[10,11,12,13,14,15],'cheer':[17,18],'punch':[19,20,21]},
@@ -126,6 +127,12 @@ NEW_SHEETS = {
         'idle':[0,1,2,3],'talk':[6,7,10,11],'whistle':[12,13,14,15]}},
     'bento': {'adult':True,'file':'bentofalando.png','poses':{
         'idle':[0,1,2],'talk':[2,3,4,5,6,7,8,9,10,11],'shout':[18,19,20,21,22,23]}},
+    # Seu Maneco (chefe do Mercado, pátio da garagem): de frente para o jogador, andando de lado e arremessando caixas.
+    'maneco': {'adult':True,'file':'maneco4.png','poses':{
+        'idle':[12,13,14,15],'down':[12,13,14,15,16,17],'downrun':[18,19,20,21,22,23],'up':[0,1,2,3,4,5],'uprun':[6,7,8,9,10,11]},
+        'extra':{'lado':('maneco.png',{'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'angry':[19,20],'punch':[21,22]}),
+                 'caixa':('maneco3.png',{'throw':[12,13,14],'tired':[17],'carry':[1,2]}),
+                 'frente':('maneco5.png',{'lift':[18,19,20],'drop':[21]})}},
     'juju': {'file':'juju.png','poses':{
         'idle':[0,1,2],'mic':[3,4,5],'walk':[6,7,8,9,10,11],'run':[12,13,14,15,16,17],'jump':[19],'cheer':[20,21,22]},
         'extra':{'ataques':('juju-ataques.png',{
@@ -163,7 +170,7 @@ def new_layout(spec):
                 if s!=1:f['scale']=s
                 frames.append(f)
             fps={'hang':6,'idle':3,'talk':6,'read':4,'announce':4,'whistle':6,'shout':7,'mic':4,'shout':8,'dance':6,'win':5,'lose':3,'cheer':5,'guard':5}.get(pose,12 if pose in ['run','shoot','sling','punch'] else 8)
-            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw'],'frames':frames}
+            anim={'fps':fps,'loop':pose not in ['shoot','sling','slide','jump','punch','pickup','throw','lift','drop'],'frames':frames}
             if sheet: anim['sheet']=sheet
             animations[pose]=anim
     # Todos com a mesma altura na tela: a altura do quadro parado vira a referência
