@@ -211,7 +211,7 @@
     if(w.scene.startsWith('hideout')&&w.player.x<90)portal(g,10,172,'VOLTAR À RUA');
     if(w.scene==='sewer'&&EaiAssets.images['market:sewer-bg']){for(let k=0;k<14;k++){const x=((k*53+t*22)%500)-10;R(g,x,588+(k*7)%28,6+(k%3)*3,1,'#a9c79a80');}}
     if(w.scene==='sewer'){portal(g,98,110,'VOLTAR À RUA');obj(g,'trash',18,540,24,28);}
-    for(const it of w.level.items){if(it.taken)continue;const y=it.y+Math.sin(t*3+it.x)*2;
+    for(const it of w.level.items){if(it.taken)continue;const y=it.pull?it.y:it.y+Math.sin(t*3+it.x)*2;if(it.pull)for(let k=1;k<4;k++)R(g,it.x+it.w/2-1-k*2*(w.player.x>it.x?1:-1),it.y+it.h/2-1,2,2,'#fff2b0');
       if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();if(!(w.character.weapon&&w.character.weapon!=='badogue'&&EaiAssets.draw(g,'weapon:'+w.character.weapon,it.x-2,y-6,20,20)))obj(g,'slingshot',it.x-4,y-8,24,26);}
       else if(it.type==='flag')EaiAssets.draw(g,'market:flag',it.x-4,y,24,28);
       else EaiAssets.draw(g,it.type,it.x,y,it.w,it.h);

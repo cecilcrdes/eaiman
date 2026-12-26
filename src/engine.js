@@ -21,6 +21,14 @@
     if(!upgrades.badogue)return {shot:{x:x+dx*10,y:y+dy*10,w:7,h:6,vx:dx*270,vy:0,life:1.15,enemy:false,damage:1+power,sling:false},cooldown:.36-power*.055};
     return {shot:{x:x+dx*10-wpn.w/2,y:y+dy*10-wpn.h/2,w:wpn.w,h:wpn.h,vx:dx*wpn.speed,vy:dy*wpn.speed,life:wpn.life,maxLife:wpn.life,enemy:false,damage:wpn.damage+power*(id==='peao'?2:1),weapon:id,sling:id==='badogue',pierce:!!wpn.pierce,returns:wpn.returns,hitIds:[]},cooldown:wpn.cooldown-power*.04};
   }
+  // Ímã de latinhas: latinhas por perto voam até o personagem, cada vez mais rápido.
+  const MAGNET_RADIUS=72;
+  function magnetPull(item,p,dt){
+    const cx=p.x+p.w/2,cy=p.y+p.h/2,dx=cx-(item.x+item.w/2),dy=cy-(item.y+item.h/2),d=Math.hypot(dx,dy);
+    if(!item.pull&&d>MAGNET_RADIUS)return;
+    item.pull=true;item.pullSpeed=(item.pullSpeed||70)+520*dt;const step=Math.min(d,item.pullSpeed*dt);
+    if(d>0){item.x+=dx/d*step;item.y+=dy/d*step;}
+  }
   const LEVELS = [
     {name:'O Mercado',area:'FEIRINHA DA COMUNIDADE',boss:'Seu Maneco',team:'Turma da Rua de Baixo',color:'#d66a48',sky:'#a8cbc0',light:'#f3d989',theme:'market',rescue:1,story:'Atravesse a longa rua da comunidade. Pegue o badoque na laje, explore o esgoto secreto, passe pelo Sacolão e vença Teca, Neymar e Seu Maneco para resgatar Tuca.'},
     {name:'Escola Pública',area:'TERRITÓRIO DAS VALESKAS',boss:'Juju',team:'As Valeskas',color:'#df7297',sky:'#e0bb9a',light:'#f5d78f',theme:'school',rescue:2,story:'Jana está na Escola Pública, território das Valeskas. Atravesse o corredor, o refeitório e a quadra recolhendo bandeiras, enfrente Michelly numa batalha de dança na sala de aula e Juju no teatro para libertá-la.'},
@@ -135,7 +143,7 @@
       if(p.y>290){p.hp=0;this.status='dead';this.event('dead');}
       if(p.x>this.level.checkpointX&&!this.checkpoint){this.checkpoint=true;this.event('checkpoint');}
       if(this.level.index===1&&p.x>this.level.schoolDoorX){this.schoolStage='michelly';this.schoolCheckpoint='classroom';this.event('schoolCheckpoint',{checkpoint:'classroom'});this.beginDance('michelly');this.prev={...input};return;}
-      for(const item of this.level.items){if(item.taken)continue;let range=item.type==='can'&&this.upgrades.magnet?36:5;
+      for(const item of this.level.items){if(item.taken)continue;let range=5;if(item.type==='can'&&this.upgrades.magnet)magnetPull(item,p,dt);
         if(overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},item)){
           item.taken=true;if(item.type==='can'){this.cans++;this.event('can');}if(item.type==='flag'){this.flags++;this.event('flag');}if(item.type==='juice'){p.hp=Math.min(p.maxHp,p.hp+2);this.event('juice');}this.burst(item.x,item.y,item.type==='flag'?'#ed754e':'#e7d683');
         }
@@ -193,6 +201,6 @@
     }
     retryCheckpoint(){if(!this.checkpoint)return false;const p=this.player;if(this.level.index===1){this.status='playing';p.hp=p.maxHp;p.inv=2;if(this.schoolCheckpoint==='yard'){this.schoolStage='yard';this.dance=null;Object.assign(p,{x:55,y:185,vx:0,vy:0,grounded:false,jumps:0});this.shots=[];}else this.beginDance(this.schoolCheckpoint==='theater'?'juju':'michelly');this.prev={};return true;}const below=this.level.platforms.filter(s=>s.h>20&&this.level.checkpointX+10>=s.x&&this.level.checkpointX+10<=s.x+s.w).sort((a,b)=>a.y-b.y)[0];Object.assign(p,{x:this.level.checkpointX+10,y:(below?below.y:224)-p.h-20,vx:0,vy:0,hp:p.maxHp,inv:2,jumps:0,slide:0});this.shots=[];this.prev={};this.status='playing';return true;}
   }
-  const api={CHARACTERS,WEAPONS,playerShot,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
+  const api={CHARACTERS,WEAPONS,playerShot,magnetPull,MAGNET_RADIUS,LEVELS,World,createLevel,cleanSave,clamp,overlap,FLAG_TOTAL,LEVEL_WIDTH,SCHOOL_ZONES};
   if(typeof module!=='undefined')module.exports=api;root.EaiEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

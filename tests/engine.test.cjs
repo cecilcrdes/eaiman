@@ -82,3 +82,10 @@ test('boss and finish gate work with real movement after all flags',()=>{
     tick(w,400,{right:true,shoot:true});assert.equal(w.status,'won');
   }
 });
+test('magnet pulls nearby cans to the player over a few frames instead of grabbing them instantly',()=>{
+  const w=new World(2,0,{magnet:1});w.level.enemies=[];const p=w.player;Object.assign(p,{x:300,y:197,vy:0});
+  const can={type:'can',x:350,y:200,w:8,h:12,id:'t',taken:false};w.level.items=[can];
+  w.step(1/60,{});assert.ok(!can.taken&&can.pull,'starts flying');const d0=can.x;
+  for(let i=0;i<60&&!can.taken;i++)w.step(1/60,{});assert.ok(can.taken,'reaches the player');
+  const far={type:'can',x:600,y:200,w:8,h:12,id:'f',taken:false};const w2=new World(2,0,{magnet:1});w2.level.items=[far];Object.assign(w2.player,{x:300,y:197});w2.step(1/60,{});assert.ok(!far.pull,'far cans stay');
+});

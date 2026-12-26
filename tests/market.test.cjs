@@ -149,3 +149,10 @@ test('in the Mercado each character attacks only with their own item after findi
   assert.match(new MarketWorld(c,{}).goal,new RegExp(require('../src/engine.js').WEAPONS[weapon].name.toUpperCase()));
  }
 });
+test('the Luketa-Tuca rescue scene only plays the first time the Mercado is beaten',()=>{
+  for(const [completed,expected] of [[0,'rescue'],[1,'won']]){
+    const w=new MarketWorld(0,{completed});w.slingshot=true;w.enter('garage');w.player.hp=w.player.maxHp=1000;const e=w.boss;
+    w.explode(w.bags[0]);e.hit=0;w.strike(e,24);tick(w,90);
+    assert.equal(completed?w.status:w.scene,expected);
+  }
+});
