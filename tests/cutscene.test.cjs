@@ -18,3 +18,6 @@ test('final cutscene on the morro reveals the prize and ends with Bento',()=>{
  for(const who of ['luketa','tuca','jana','lea'])assert.ok(lines.some(l=>l.who===who),who);
  const c=C.create('final');let n=0;while(!c.done&&n++<100000)c.step(1/30,{});assert.ok(c.done);
 });
+test('rescue cutscenes for Jana (depósito) and Lea (vestiário) free them mid-way and play to the end',()=>{
+ for(const id of ['resgate-jana','resgate-lea']){const lines=C.SCRIPTS[id];assert.ok(lines.findIndex(l=>l.free)>0);const c=C.create(id);let n=0;while(!c.done&&n++<100000)c.step(1/30,{});assert.ok(c.done);}
+});

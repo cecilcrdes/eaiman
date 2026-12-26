@@ -211,7 +211,7 @@
     if(w.scene.startsWith('hideout')&&w.player.x<90)portal(g,10,172,'VOLTAR À RUA');
     if(w.scene==='sewer'&&EaiAssets.images['market:sewer-bg']){for(let k=0;k<14;k++){const x=((k*53+t*22)%500)-10;R(g,x,588+(k*7)%28,6+(k%3)*3,1,'#a9c79a80');}}
     if(w.scene==='sewer'){portal(g,98,110,'VOLTAR À RUA');obj(g,'trash',18,540,24,28);}
-    for(const it of w.level.items){if(it.taken)continue;const y=it.y+Math.sin(t*3+it.x)*2;
+    for(const it of w.level.items){if(it.taken)continue;const y=it.pull?it.y:it.y+Math.sin(t*3+it.x)*2;if(it.pull)for(let k=1;k<4;k++)R(g,it.x+it.w/2-1-k*2*(w.player.x>it.x?1:-1),it.y+it.h/2-1,2,2,'#fff2b0');
       if(it.type==='slingshot'){g.fillStyle='#f6d87930';g.beginPath();g.arc(it.x+8,y+7,20,0,Math.PI*2);g.fill();if(!(w.character.weapon&&w.character.weapon!=='badogue'&&EaiAssets.draw(g,'weapon:'+w.character.weapon,it.x-2,y-6,20,20)))obj(g,'slingshot',it.x-4,y-8,24,26);}
       else if(it.type==='flag')EaiAssets.draw(g,'market:flag',it.x-4,y,24,28);
       else EaiAssets.draw(g,it.type,it.x,y,it.w,it.h);
@@ -227,7 +227,11 @@
       if(e.kind==='teca'){if(e.visible)sprite(g,e.x-5,e.y,{id:'teca'},t,1,'idle',2);else{R(g,e.x+3,174,22,3,'#ae6552');}}
       else if(e.kind==='neymar'){if(!neymar(g,e,t))obj(g,'neymar',e.x-4,e.y-4,25,35);}
       else if(e.kind==='maneco'){
-        EaiArt.enemy(g,e,0,t);if(e.exposed>0){T(g,'EXPOSTO!',e.x+15,e.y-8,6,'#f8dc84','center');}else{R(g,e.x+9,e.y+15,14,18,'#8a9e88');T(g,'◆',e.x+16,e.y+28,10,'#d8ddbb','center');}
+        if(window.EaiAssets?.images['character:maneco']&&!(e.hit>0&&Math.floor(t*30)%2)){
+          // De frente para o jogador; arremessa caixas por cima da cabeça e fica cansado quando exposto.
+          const pose=e.exposed>0?'tired':e.throwT>0?'throw':'walk';
+          EaiArt.sprite(g,e.x+15-7*1.5,e.y+44-27*1.5,{id:'maneco'},e.throwT>0?.45-e.throwT:t,e.dir,pose,1.5);
+        }else if(!window.EaiAssets?.images['character:maneco'])EaiArt.enemy(g,e,0,t);if(e.exposed>0){T(g,'EXPOSTO!',e.x+15,e.y-8,6,'#f8dc84','center');}else if(window.EaiAssets?.images['character:maneco']){T(g,'◆ PROTEGIDO',e.x+15,e.y-6,6,'#d8ddbb','center');}else{R(g,e.x+9,e.y+15,14,18,'#8a9e88');T(g,'◆',e.x+16,e.y+28,10,'#d8ddbb','center');}
       }else EaiArt.enemy(g,e,0,t);
     }
     if(w.scene==='mariana'){
@@ -251,7 +255,7 @@
       if(tied){R(g,tx-1,211,17,3,'#dac18b');R(g,tx+1,216,13,3,'#dac18b');}
       sprite(g,p.x,197,0,t,1,r.phase==='approach'||r.phase==='exit'?'run':'idle');
     }else if(p.inv<=0||Math.floor(t*14)%2){
-      sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
+      sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':p.vertical?(p.vertical<0?'uprun':'downrun'):(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
       if(w.slingshot&&(w.character.weapon||'badogue')==='badogue'&&p.shoot>.16&&w.scene!=='cart'&&!EaiAssets.config.characters[w.character.id]?.atlas)obj(g,'slingshot',p.x+(p.dir>0?10:-10),p.y+6,13,14);
     }
     if(w.scene==='cart'&&w.cartMode==='riding')obj(g,'cart',p.x-9,p.y+11,42,35);

@@ -220,9 +220,9 @@
       }
       this.shots=this.shots.filter(s=>s.life>0);
     }
-    collect(){
+    collect(dt=1/60){
       const p=this.player;
-      for(const it of this.level.items){if(it.taken)continue;const range=it.type==='can'&&this.upgrades.magnet?32:4;
+      for(const it of this.level.items){if(it.taken)continue;const range=4;if(it.type==='can'&&this.upgrades.magnet)E.magnetPull(it,p,dt);
         if(!overlap({x:p.x-range,y:p.y-range,w:p.w+range*2,h:p.h+range*2},it))continue;
         it.taken=true;this.collected.add(it.id);
         if(it.type==='slingshot'){this.slingshot=true;const name=E.WEAPONS[this.character.weapon||'badogue'].name;this.event('hint',{text:`${name} encontrad${this.character.weapon==='mola'?'a':'o'}! ${E.WEAPONS[this.character.weapon||'badogue'].aim?'Mire com o mouse e clique para atacar.':'Chegue perto e ataque.'} Leve até o Sacolão.`});}
@@ -236,7 +236,7 @@
       const p=this.player,c=this.character,axis=(input.right?1:0)-(input.left?1:0),press=k=>input[k]&&!this.prev[k];
       if(this.scene==='garage'){
         const vertical=(input.down?1:0)-(input.up||input.jump?1:0),length=Math.hypot(axis,vertical)||1;
-        p.vx=axis*c.speed/length;p.vy=0;p.grounded=true;p.slide=0;p.yardMoving=!!(axis||vertical);
+        p.vx=axis*c.speed/length;p.vy=0;p.grounded=true;p.slide=0;p.yardMoving=!!(axis||vertical);p.vertical=Math.abs(vertical)>Math.abs(axis)?vertical:0;
         if(axis)p.dir=axis;
         p.x=clamp(p.x+p.vx*dt,12,454);p.y=clamp(p.y+vertical*c.speed/length*dt,123,232);
         return;
@@ -289,7 +289,7 @@
         if(e.kind==='maneco'){
           e.exposed=Math.max(0,e.exposed-dt);e.x+=e.dir*24*dt;if(e.x<205)e.dir=1;if(e.x>255)e.dir=-1;
           e.shoot-=dt;e.truck-=dt;
-          if(e.shoot<=0){e.shoot=1.2;this.enemyShot(e,this.random()>.5?'box':'expired',125);}
+          if(e.shoot<=0){e.shoot=1.2;e.throwT=.45;this.enemyShot(e,this.random()>.5?'box':'expired',125);}e.throwT=Math.max(0,(e.throwT||0)-dt);
           if(e.truck<=0){e.truck=4.2;this.spawnYardTruck();this.event('hint',{text:'Buzina! Use ↑ / ↓ para sair da faixa. Os caminhões cruzam pelas laterais!'});}
           if(this.bags.every(b=>b.exploded)){this.bagTimer+=dt;if(this.bagTimer>5.5){this.bags=[trash(170,110),trash(280,110)];this.bagTimer=0;this.event('hint',{text:'Novos sacos de lixo caíram das pilhas.'});}}
         }
@@ -305,7 +305,7 @@
         if(input.down&&!this.prev.down)this.cartLane=Math.min(2,this.cartLane+1);
         this.cartX+=dt*(input.left?76:input.right?125:100);p.x=this.cartX;p.y+=( [105,155,205][this.cartLane]-p.y)*Math.min(1,dt*12);
         for(const o of this.cartObstacles){const box={x:o.x,y:[112,162,212][o.lane],w:o.w,h:o.h};if(!o.hit&&overlap({x:p.x-6,y:p.y,w:32,h:28},box)){o.hit=true;this.hit();p.vy=0;this.burst(o.x,box.y,'#bb8c50');}}
-        this.collect();
+        this.collect(dt);
         if(this.cartX>1840){this.cartMode='leaving';this.exitTime=0;this.event('hint',{text:'Fim do corredor. Luketa sai do carrinho para enfrentar Teca.'});}
       }else{this.exitTime+=dt;p.x+=dt*35;p.y=197-Math.sin(Math.min(this.exitTime,1)*Math.PI)*36;if(this.exitTime>1.2){this.enter('mariana');this.setCheckpoint(false);}}
       this.camera=clamp(p.x-145,0,this.level.width-480);
@@ -346,7 +346,7 @@
       if(this.scene==='cart')this.updateCart(dt,input);
       else if(this.scene==='unloading'){
         p.vx=((input.right?1:0)-(input.left?1:0))*145;if(p.vx)p.dir=p.vx>0?1:-1;
-        p.x=clamp(p.x+p.vx*dt,12,450);p.y=clamp(p.y+((input.down?1:0)-(input.up||input.jump?1:0))*115*dt,95,230);p.vy=0;
+        {const v=(input.down?1:0)-(input.up||input.jump?1:0);p.vertical=v&&!p.vx?v:0;p.x=clamp(p.x+p.vx*dt,12,450);p.y=clamp(p.y+v*115*dt,95,230);}p.vy=0;
         this.nextHazard-=dt;
         if(this.stageTime<11&&this.nextHazard<=0){this.nextHazard=1.8;this.spawnTruck([52,152,252,352][Math.floor(this.stageTime/1.8)%4]);}
         else if(this.stageTime>=11&&this.stageTime<20&&this.nextHazard<=0){this.nextHazard=1.4;const left=Math.floor(this.stageTime)%2===0;this.hazards.push({kind:'pile',x:left?-45:475,y:115+this.random()*90,w:55,h:37,vx:left?115:-115,vy:15,warning:1.1,life:5});}
@@ -355,12 +355,12 @@
         this.movement(dt,input);
         if(this.status!=='playing')return;
         if(input.shoot)this.fire(input);
-        this.collect();if(this.scene==='street')this.checkSecretRoofs();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
+        this.collect(dt);if(this.scene==='street')this.checkSecretRoofs();this.updateEnemies(dt);this.updateShots(dt);this.updateHazards(dt);
         if(this.status!=='playing')return;
         if(this.transitionTimer>0){this.transitionTimer-=dt;if(this.transitionTimer<=0){
           if(this.scene==='mariana'){this.enter('warehouse');this.player.hp=this.player.maxHp;this.setCheckpoint(true);}
           else if(this.scene==='warehouse'){this.enter('unloading');this.player.hp=this.player.maxHp;this.setCheckpoint(true);}
-          else if(this.scene==='garage'){this.enter('rescue');this.setCheckpoint(true);}
+          else if(this.scene==='garage'){if((this.upgrades.completed||0)>=1){this.status='won';this.event('win');}else{this.enter('rescue');this.setCheckpoint(true);}}
         }}
         if(this.status==='playing')this.interact(input);
         this.camera=clamp(p.x-175,0,Math.max(0,this.level.width-480));this.cameraY=clamp(p.y-(this.scene==='street'?40:125),this.scene==='street'?-56:0,Math.max(0,this.level.height-270));
