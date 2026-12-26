@@ -40,7 +40,7 @@ window.EaiAssetConfig = {
     rooftop: {sky:'cenarios/morro-ceu.png',rival:'inimigos/rooftop-rival-sheet.png',boss:'inimigos/rooftop-boss-sheet.png',flag:'objetos/bandeira-rooftop.png'}
   },
   objects: {ground:'objetos/chao.png',platform:'objetos/plataforma.png',crate:'objetos/caixa.png',can:'objetos/novos/latinha-vermelha.png',
-    // Latinhas coloridas (tools/draw-latinhas.py): vermelha 5, rosa 10, verde 15, azul 20.
+    // Latinhas coloridas (recortadas por tools/cut-latinhas.py da folha Pixel Art Retro-1): vermelha 5, rosa 10, verde 15, azul 20.
     'can-vermelha':'objetos/latinha-vermelha.png','can-rosa':'objetos/latinha-rosa.png','can-verde':'objetos/latinha-verde.png','can-azul':'objetos/latinha-azul.png',juice:'objetos/novos/suco-laranja.png',bread:'objetos/sonho.png',fruit:'objetos/novos/laranja.png',cat:'objetos/juca.png'}
 };
 // Música de cada fase (índice da fase: 0 Mercado, 1 Escola, 2 Campinho, 3 Topo).
