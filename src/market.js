@@ -236,7 +236,7 @@
       const p=this.player,c=this.character,axis=(input.right?1:0)-(input.left?1:0),press=k=>input[k]&&!this.prev[k];
       if(this.scene==='garage'){
         const vertical=(input.down?1:0)-(input.up||input.jump?1:0),length=Math.hypot(axis,vertical)||1;
-        p.vx=axis*c.speed/length;p.vy=0;p.grounded=true;p.slide=0;p.yardMoving=!!(axis||vertical);
+        p.vx=axis*c.speed/length;p.vy=0;p.grounded=true;p.slide=0;p.yardMoving=!!(axis||vertical);p.vertical=Math.abs(vertical)>Math.abs(axis)?vertical:0;
         if(axis)p.dir=axis;
         p.x=clamp(p.x+p.vx*dt,12,454);p.y=clamp(p.y+vertical*c.speed/length*dt,123,232);
         return;
@@ -289,7 +289,7 @@
         if(e.kind==='maneco'){
           e.exposed=Math.max(0,e.exposed-dt);e.x+=e.dir*24*dt;if(e.x<205)e.dir=1;if(e.x>255)e.dir=-1;
           e.shoot-=dt;e.truck-=dt;
-          if(e.shoot<=0){e.shoot=1.2;this.enemyShot(e,this.random()>.5?'box':'expired',125);}
+          if(e.shoot<=0){e.shoot=1.2;e.throwT=.45;this.enemyShot(e,this.random()>.5?'box':'expired',125);}e.throwT=Math.max(0,(e.throwT||0)-dt);
           if(e.truck<=0){e.truck=4.2;this.spawnYardTruck();this.event('hint',{text:'Buzina! Use ↑ / ↓ para sair da faixa. Os caminhões cruzam pelas laterais!'});}
           if(this.bags.every(b=>b.exploded)){this.bagTimer+=dt;if(this.bagTimer>5.5){this.bags=[trash(170,110),trash(280,110)];this.bagTimer=0;this.event('hint',{text:'Novos sacos de lixo caíram das pilhas.'});}}
         }
@@ -346,7 +346,7 @@
       if(this.scene==='cart')this.updateCart(dt,input);
       else if(this.scene==='unloading'){
         p.vx=((input.right?1:0)-(input.left?1:0))*145;if(p.vx)p.dir=p.vx>0?1:-1;
-        p.x=clamp(p.x+p.vx*dt,12,450);p.y=clamp(p.y+((input.down?1:0)-(input.up||input.jump?1:0))*115*dt,95,230);p.vy=0;
+        {const v=(input.down?1:0)-(input.up||input.jump?1:0);p.vertical=v&&!p.vx?v:0;p.x=clamp(p.x+p.vx*dt,12,450);p.y=clamp(p.y+v*115*dt,95,230);}p.vy=0;
         this.nextHazard-=dt;
         if(this.stageTime<11&&this.nextHazard<=0){this.nextHazard=1.8;this.spawnTruck([52,152,252,352][Math.floor(this.stageTime/1.8)%4]);}
         else if(this.stageTime>=11&&this.stageTime<20&&this.nextHazard<=0){this.nextHazard=1.4;const left=Math.floor(this.stageTime)%2===0;this.hazards.push({kind:'pile',x:left?-45:475,y:115+this.random()*90,w:55,h:37,vx:left?115:-115,vy:15,warning:1.1,life:5});}

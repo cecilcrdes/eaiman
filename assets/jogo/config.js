@@ -5,10 +5,10 @@ window.EaiAssetConfig = {
   smooth: false,
   resolution: 2,
   characters: {
-    luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
-    tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{peao:'../personagens/tucapeao.png'}},
-    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
-    lea: {src:'../personagens/lea1.png',atlas:'lea',sheets:{ioio:'../personagens/lea-ioio.png',balanco:'../personagens/lea-ioio-balanço.png'}},
+    luketa: {src:'../personagens/luketa1.png',atlas:'luketa',sheets:{cimabaixo:'../personagens/luketa2.png',badogue:'../personagens/luketabadogue.png',danca:'../personagens/luketa-dança.png'}},
+    tuca: {src:'../personagens/tuca1.png',atlas:'tuca',sheets:{cimabaixo:'../personagens/tuca2.png',peao:'../personagens/tucapeao.png'}},
+    jana: {src:'../personagens/jana.png',atlas:'jana',sheets:{cimabaixo:'../personagens/jana2.png',ataque:'../personagens/janaataque.png',mola:'../personagens/jana-molamaluca.png'}},
+    lea: {src:'../personagens/lea1.png',atlas:'lea',sheets:{cimabaixo:'../personagens/lea2.png',ioio:'../personagens/lea-ioio.png',balanco:'../personagens/lea-ioio-balanço.png'}},
     teca: {src:'../personagens/Sprite teca fase1.png',atlas:'teca'},
     // Michelly não é jogável: aparece na batalha de dança da Escola.
     michelly: {src:'../personagens/michelly.png',atlas:'michelly',sheets:{danca:'../personagens/michelly -dança.png'}},
@@ -17,6 +17,8 @@ window.EaiAssetConfig = {
     paty: {src:'../personagens/profpaty.png',atlas:'paty'},
     carlos: {src:'../personagens/profcarlos.png',atlas:'carlos'},
     bento: {src:'../personagens/bentofalando.png',atlas:'bento'},
+    // Seu Maneco, chefe do Mercado.
+    maneco: {src:'../personagens/maneco4.png',atlas:'maneco',sheets:{lado:'../personagens/maneco.png',caixa:'../personagens/maneco3.png',frente:'../personagens/maneco5.png'}},
     // Juju também não é jogável: chefe da batalha no teatro.
     juju: {src:'../personagens/juju.png',atlas:'juju',sheets:{ataques:'../personagens/juju-ataques.png'}}
   },

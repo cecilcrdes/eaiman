@@ -227,7 +227,11 @@
       if(e.kind==='teca'){if(e.visible)sprite(g,e.x-5,e.y,{id:'teca'},t,1,'idle',2);else{R(g,e.x+3,174,22,3,'#ae6552');}}
       else if(e.kind==='neymar'){if(!neymar(g,e,t))obj(g,'neymar',e.x-4,e.y-4,25,35);}
       else if(e.kind==='maneco'){
-        EaiArt.enemy(g,e,0,t);if(e.exposed>0){T(g,'EXPOSTO!',e.x+15,e.y-8,6,'#f8dc84','center');}else{R(g,e.x+9,e.y+15,14,18,'#8a9e88');T(g,'◆',e.x+16,e.y+28,10,'#d8ddbb','center');}
+        if(window.EaiAssets?.images['character:maneco']&&!(e.hit>0&&Math.floor(t*30)%2)){
+          // De frente para o jogador; arremessa caixas por cima da cabeça e fica cansado quando exposto.
+          const pose=e.exposed>0?'tired':e.throwT>0?'throw':'walk';
+          EaiArt.sprite(g,e.x+15-7*1.5,e.y+44-27*1.5,{id:'maneco'},e.throwT>0?.45-e.throwT:t,e.dir,pose,1.5);
+        }else if(!window.EaiAssets?.images['character:maneco'])EaiArt.enemy(g,e,0,t);if(e.exposed>0){T(g,'EXPOSTO!',e.x+15,e.y-8,6,'#f8dc84','center');}else if(window.EaiAssets?.images['character:maneco']){T(g,'◆ PROTEGIDO',e.x+15,e.y-6,6,'#d8ddbb','center');}else{R(g,e.x+9,e.y+15,14,18,'#8a9e88');T(g,'◆',e.x+16,e.y+28,10,'#d8ddbb','center');}
       }else EaiArt.enemy(g,e,0,t);
     }
     if(w.scene==='mariana'){
@@ -251,7 +255,7 @@
       if(tied){R(g,tx-1,211,17,3,'#dac18b');R(g,tx+1,216,13,3,'#dac18b');}
       sprite(g,p.x,197,0,t,1,r.phase==='approach'||r.phase==='exit'?'run':'idle');
     }else if(p.inv<=0||Math.floor(t*14)%2){
-      sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
+      sprite(g,p.x,p.y,w.character,p.slide>0?(w.character.id==='luketa'?.36:.25)-p.slide:p.shoot>.03?.34-(w.upgrades.power||0)*.04-p.shoot:t,p.dir,w.scene==='cart'&&w.cartMode==='riding'?'idle':p.slide>0?'slide':p.shoot>.03?(w.slingshot?'sling':'shoot'):!p.grounded&&w.scene!=='unloading'?'jump':p.vertical?(p.vertical<0?'uprun':'downrun'):(Math.abs(p.vx)>0||w.scene==='garage'&&p.yardMoving)?'run':'idle');
       if(w.slingshot&&(w.character.weapon||'badogue')==='badogue'&&p.shoot>.16&&w.scene!=='cart'&&!EaiAssets.config.characters[w.character.id]?.atlas)obj(g,'slingshot',p.x+(p.dir>0?10:-10),p.y+6,13,14);
     }
     if(w.scene==='cart'&&w.cartMode==='riding')obj(g,'cart',p.x-9,p.y+11,42,35);
